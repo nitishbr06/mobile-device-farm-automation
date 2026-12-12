@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Allure
+allure-results/
+reports/allure-report/
+
+# Logs
+logs/
+log/
+*.log
+
+# Generated screenshots
+screenshots/*.png
+
+# Generated videos
+videos/*
+
+# Local environment
+.env
