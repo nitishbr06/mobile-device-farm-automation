@@ -10,6 +10,9 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.mobilefarm.config.DeviceConfig;
+import com.mobilefarm.config.DeviceConfigProvider;
+
 public final class DriverFactory {
 
     private static final ThreadLocal<AppiumDriver> DRIVER =
@@ -46,18 +49,45 @@ public final class DriverFactory {
             );
         }
     }
+    public static void initializeDriver(DeviceConfig deviceConfig) {
+
+        String mode = System.getProperty(
+                "execution.mode",
+                System.getenv().getOrDefault("EXECUTION_MODE", "local")
+        );
+
+        if (!"local".equalsIgnoreCase(mode)) {
+            throw new IllegalStateException(
+                    "Explicit DeviceConfig is currently supported only "
+                            + "for local execution."
+            );
+        }
+
+        initializeLocalDriver(deviceConfig);
+    }
+
 
     private static void initializeLocalDriver() {
 
-        String serverUrl = System.getenv().getOrDefault(
-                "APPIUM_SERVER_URL",
-                "http://127.0.0.1:4723"
-        );
+        DeviceConfig deviceConfig =
+                DeviceConfigProvider.getLocalDeviceConfig();
 
-        String deviceName = System.getenv().getOrDefault(
-                "ANDROID_DEVICE_NAME",
-                "Android Device"
-        );
+        initializeLocalDriver(deviceConfig);
+    }
+
+    public static void initializeLocalDriver(DeviceConfig deviceConfig) {
+
+        if (deviceConfig == null) {
+            throw new IllegalArgumentException(
+                    "Device configuration cannot be null."
+            );
+        }
+
+        if (DRIVER.get() != null) {
+            throw new IllegalStateException(
+                    "Driver already initialized for this thread."
+            );
+        }
 
         String appPath = System.getenv("APP_PATH");
 
@@ -71,7 +101,14 @@ public final class DriverFactory {
 
         options.setPlatformName("Android");
         options.setAutomationName("UiAutomator2");
-        options.setDeviceName(deviceName);
+
+        options.setDeviceName(deviceConfig.getDeviceName());
+        options.setUdid(deviceConfig.getUdid());
+
+        if (!deviceConfig.getPlatformVersion().isBlank()) {
+            options.setPlatformVersion(deviceConfig.getPlatformVersion());
+        }
+
         options.setAppPackage(
                 "com.browserstack.browserstack_android_sample_app"
         );
@@ -80,38 +117,61 @@ public final class DriverFactory {
                 "com.browserstack.browserstack_android_sample_app.MainActivity"
         );
 
-        options.setCapability("appium:appWaitActivity",
-                "com.browserstack.browserstack_android_sample_app.MainActivity");
+        options.setCapability(
+                "appium:appWaitActivity",
+                "com.browserstack.browserstack_android_sample_app.MainActivity"
+        );
 
         options.setCapability("appium:appWaitDuration", 60000);
-
         options.setCapability("appium:autoGrantPermissions", true);
         options.setCapability("appium:noReset", false);
         options.setCapability("appium:appWaitForLaunch", true);
+
+        options.setCapability(
+                "appium:systemPort",
+                deviceConfig.getSystemPort()
+        );
+
         options.setApp(appPath);
-        options.setNewCommandTimeout(java.time.Duration.ofSeconds(120));
-
-        String udid = System.getenv("ANDROID_UDID");
-
-        if (udid != null && !udid.isBlank()) {
-            options.setUdid(udid);
-        }
+        options.setNewCommandTimeout(
+                java.time.Duration.ofSeconds(120)
+        );
 
         try {
-            DRIVER.set(
-                    new AndroidDriver(new URL(serverUrl), options)
+
+            AndroidDriver androidDriver = new AndroidDriver(
+                    new URL(deviceConfig.getAppiumServerUrl()),
+                    options
             );
 
+            DRIVER.set(androidDriver);
+
             System.out.println(
-                    "Local Android session started successfully."
+                    "Local Android session started successfully on: "
+                            + deviceConfig.getDeviceName()
             );
 
         } catch (MalformedURLException e) {
+
             throw new RuntimeException(
-                    "Invalid local Appium server URL: " + serverUrl, e
+                    "Invalid local Appium server URL: "
+                            + deviceConfig.getAppiumServerUrl(),
+                    e
             );
+
+        } catch (Exception e) {
+
+            DRIVER.remove();
+
+            throw new RuntimeException(
+                    "Failed to initialize local Appium session on: "
+                            + deviceConfig.getDeviceName(),
+                    e
+            );
+
         }
     }
+
 
     private static void initializeBrowserStackDriver() {
 

@@ -7,9 +7,22 @@
         <listener class-name="com.mobilefarm.listeners.TestListener"/>
     </listeners>
 
+    <test name="Device Configuration Tests">
+        <classes>
+            <class name="com.mobilefarm.tests.DeviceConfigProviderTest"/>
+        </classes>
+    </test>
+
+    <test name="Device Execution Tests">
+        <classes>
+            <class name="com.mobilefarm.tests.DeviceExecutionTest"/>
+        </classes>
+    </test>
+
     <test name="Android Local Device Tests">
         <classes>
             <class name="com.mobilefarm.tests.HomePageTest"/>
+            <class name="com.mobilefarm.tests.DeviceAwareHomePageTest"/>
         </classes>
     </test>
 

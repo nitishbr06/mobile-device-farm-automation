@@ -1,5 +1,7 @@
 
 package com.mobilefarm.tests;
+import com.mobilefarm.config.DeviceConfig;
+import org.testng.SkipException;
 
 import com.mobilefarm.base.DriverFactory;
 import io.appium.java_client.AppiumDriver;
@@ -9,29 +11,53 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 import java.time.Duration;
 
 public class BaseTest {
 
-    protected AppiumDriver driver;
-
+    protected ThreadLocal<AppiumDriver> driver = new ThreadLocal<>();
     @BeforeMethod(alwaysRun = true)
-    public void setUp() {
+    public void setUp(Object[] parameters) {
 
         System.out.println("Starting mobile test execution...");
 
-        DriverFactory.initializeDriver();
-        driver = DriverFactory.getDriver();
+        DeviceConfig deviceConfig = null;
 
-        System.out.println("Appium driver initialized.");
+        if (parameters != null) {
+            for (Object parameter : parameters) {
+                if (parameter instanceof DeviceConfig) {
+                    deviceConfig = (DeviceConfig) parameter;
+                    break;
+                }
+            }
+        }
 
-        // Dismiss Android compatibility warning if displayed.
+        if (deviceConfig != null) {
+
+            if (!isAndroidDeviceConnected(deviceConfig.getUdid())) {
+                throw new SkipException(
+                        "Android device is not connected or ready: "
+                                + deviceConfig.getDeviceName()
+                                + " | UDID: " + deviceConfig.getUdid()
+                );
+            }
+
+            DriverFactory.initializeDriver(deviceConfig);
+
+        } else {
+            DriverFactory.initializeDriver();
+        }
+
+        driver.set(DriverFactory.getDriver());
+
+
         try {
             By compatibilityDialogOk = By.id("android:id/button1");
 
-            new WebDriverWait(driver, Duration.ofSeconds(5))
-                    .until(ExpectedConditions.elementToBeClickable(
+            new WebDriverWait(driver.get(), Duration.ofSeconds(5))                    .until(ExpectedConditions.elementToBeClickable(
                             compatibilityDialogOk
                     ))
                     .click();
@@ -42,12 +68,34 @@ public class BaseTest {
             System.out.println("No Android compatibility dialog displayed.");
         }
     }
+    private boolean isAndroidDeviceConnected(String udid) {
+
+        try {
+            Process process = new ProcessBuilder(
+                    "adb", "-s", udid, "get-state"
+            ).redirectErrorStream(true).start();
+
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream()))) {
+
+                String output = reader.readLine();
+
+                boolean completed = process.waitFor() == 0;
+
+                return completed && "device".equalsIgnoreCase(output);
+            }
+
+        } catch (Exception e) {
+            return false;
+        }
+    }
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
 
         System.out.println("Closing mobile test session...");
 
         DriverFactory.quitDriver();
+        driver.remove();
 
         System.out.println("Mobile test session closed.");
     }

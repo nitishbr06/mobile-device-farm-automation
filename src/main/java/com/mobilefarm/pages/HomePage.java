@@ -71,4 +71,11 @@ public class HomePage {
             ExpectedConditions.visibilityOfElementLocated(snackbarMessage)
         ).isDisplayed();
     }
+    public String getSnackbarMessage() {
+        WebElement element = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(snackbarMessage)
+        );
+
+        return element.getText();
+    }
 }
