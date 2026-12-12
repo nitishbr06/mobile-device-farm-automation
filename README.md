@@ -201,6 +201,8 @@ The report includes test execution status and screenshot attachments.
 | Home page verification | Passed |
 | Hello World text validation | Passed |
 | Toolbar visibility | Passed |
+| Floating Action Button interaction | Passed |
+| Snackbar visibility and exact message validation | Passed |
 | Automatic screenshot capture | Verified |
 | Allure result generation | Verified |
 | Screenshot attachment in Allure | Verified |
@@ -217,11 +219,14 @@ The initial local execution successfully verified:
 - TestNG execution and teardown.
 - Screenshot capture through the TestNG listener.
 - Allure result and attachment generation.
+- Floating Action Button interaction.
+- Exact snackbar message assertion.
 
-**Current baseline:** 1 automated test passed on a physical Android device.
+**Current baseline:** 2 automated tests passed on a physical Samsung Android device running Android 16, with zero failures, errors, or skipped tests.
+
+The execution validates both application launch and interactive UI behavior, including exact snackbar message verification.
 
 Additional device coverage, cloud execution, parallel execution, and advanced mobile scenarios are planned enhancements.
-
 ## Application Screenshot
 
 The following screenshot shows the sample Android application used for local automation validation.
