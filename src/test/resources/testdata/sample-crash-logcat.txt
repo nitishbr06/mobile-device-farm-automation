@@ -1,0 +1,4 @@
+12-14 12:30:00.000  1234  1234 E AndroidRuntime: FATAL EXCEPTION: main
+12-14 12:30:00.001  1234  1234 E AndroidRuntime: Process: com.browserstack.browserstack_android_sample_app, PID: 1234
+12-14 12:30:00.002  1234  1234 E AndroidRuntime: java.lang.RuntimeException: Test crash simulation
+12-14 12:30:00.003  1234  1234 E AndroidRuntime:     at com.browserstack.browserstack_android_sample_app.MainActivity.onCreate(MainActivity.java:50)

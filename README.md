@@ -4,16 +4,23 @@ A scalable mobile test automation framework built using **Java, Appium, TestNG, 
 
 The framework is designed to support reliable mobile test execution, reusable Page Object Model (POM) architecture, automated screenshots, test reporting, and future parallel execution across multiple devices.
 
+
 ## Project Status
 
-- Local Android automation: Implemented and verified on a Samsung SM-A066B running Android 16.
-- Appium integration: Verified.
-- TestNG execution: Verified.
+- Local Android automation: Implemented and verified on Samsung Galaxy A06 (SM-A066B), Android 16.
+- Appium integration: Verified with Appium 3 and UiAutomator2.
+- TestNG execution: Verified with 8 passing automated tests.
+- Device configuration and connected-device filtering: Implemented and verified.
 - Automatic screenshot capture: Verified.
+- Android Logcat capture on test failure: Implemented.
+- Application-specific crash detection: Implemented and validated using synthetic Logcat data.
+- Crash report generation and Allure attachment: Verified.
 - Allure reporting: Generated and verified.
 - BrowserStack cloud execution: Planned.
-- Parallel device execution: Planned.
+- Parallel multi-device execution: Planned and not yet verified.
 - CI/CD integration: Planned.
+
+
 
 ## Key Highlights
 
@@ -22,11 +29,17 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 - TestNG test execution and lifecycle management.
 - Page Object Model (POM).
 - Maven dependency and build management.
-- ThreadLocal-based driver management.
+- ThreadLocal-based Appium driver management.
+- Configurable device execution using device name, UDID, and system port.
+- Connected-device filtering for device-aware execution.
 - Automatic screenshots on test pass and failure.
-- Allure test reporting and attachments.
+- Android Logcat capture on test failure.
+- Application-specific crash detection using AndroidRuntime logs.
+- Separate crash report generation.
+- Allure reporting with screenshots, device information, Logcat, and crash-report attachments.
 - Local Android device execution.
 - BrowserStack cloud execution architecture planned.
+
 
 ## Technology Stack
 
@@ -47,6 +60,7 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 The framework follows a layered structure to promote maintainability, reusability, and separation of concerns.
 
 ```text
+
 mobile-device-farm-automation/
 │
 ├── apps/
@@ -56,39 +70,63 @@ mobile-device-farm-automation/
 │   └── assets/
 │       └── initial-app-screen.png
 │
+├── logs/
+│   ├── crashes/
+│   └── logcat/
+│
+├── screenshots/
+│
 ├── src/
 │   ├── main/
 │   │   └── java/com/mobilefarm/
 │   │       ├── base/
 │   │       │   └── DriverFactory.java
+│   │       ├── config/
+│   │       │   └── DeviceConfig.java
 │   │       ├── pages/
 │   │       │   └── HomePage.java
 │   │       └── utils/
-│   │           └── ScreenshotUtils.java
+│   │           ├── ScreenshotUtils.java
+│   │           └── LogcatUtils.java
 │   │
 │   └── test/
-│       └── java/com/mobilefarm/
-│           ├── listeners/
-│           │   └── TestListener.java
-│           └── tests/
-│               ├── BaseTest.java
-│               └── HomePageTest.java
+│       ├── java/com/mobilefarm/
+│       │   ├── listeners/
+│       │   │   └── TestListener.java
+│       │   └── tests/
+│       │       ├── BaseTest.java
+│       │       ├── DeviceConfigProviderTest.java
+│       │       ├── DeviceExecutionTest.java
+│       │       ├── DeviceAwareHomePageTest.java
+│       │       ├── HomePageTest.java
+│       │       └── LogcatUtilsTest.java
+│       └── resources/
+│           ├── config/
+│           ├── testdata/
+│           │   └── sample-crash-logcat.txt
+│           └── testng.xml
 │
 ├── pom.xml
-├── testng.xml
 ├── .gitignore
 └── README.md
+
 ```
+
 
 ### Architecture Components
 
-- **DriverFactory:** Creates and manages Appium driver sessions using ThreadLocal.
+- **DriverFactory:** Creates and manages local or cloud Appium driver sessions using ThreadLocal.
+- **DeviceConfig:** Stores and validates device configuration details.
+- **DeviceConfigProvider:** Loads configurable device details from environment variables.
+- **DeviceDataProvider:** Filters connected Android devices for data-driven execution.
 - **BaseTest:** Handles test setup, Android compatibility dialogs, and teardown.
 - **Page Objects:** Encapsulate application locators and user interactions.
 - **ScreenshotUtils:** Captures screenshots and stores them locally.
-- **TestListener:** Handles test lifecycle events and attaches screenshots to Allure reports.
+- **LogcatUtils:** Captures Android Logcat and extracts application-specific crash details.
+- **TestListener:** Handles test lifecycle events and attaches screenshots, Logcat, device information, and crash reports to Allure.
 - **TestNG:** Controls test suite execution.
 - **Maven:** Manages dependencies and test execution.
+
 
 ## Prerequisites
 
@@ -177,9 +215,19 @@ Open the report:
 allure open reports/allure-report
 ```
 
-The report includes test execution status and screenshot attachments.
 
-**Note:** Generated reports and execution artifacts are excluded from Git by `.gitignore`.
+The Allure report provides detailed test execution results and diagnostic attachments.
+
+**Available reporting capabilities:**
+- Test execution status and duration.
+- Device name, UDID, platform, and Android version.
+- Screenshots captured during successful and failed UI tests.
+- Android Logcat attachments on test failures.
+- Separate application crash reports when matching fatal exceptions are detected.
+- Synthetic crash-detection test results.
+
+The crash-detection tests are included in the main TestNG suite, making them part of regular Maven test execution.
+
 
 ## Test Execution and Validation
 
@@ -194,39 +242,55 @@ The report includes test execution status and screenshot attachments.
 | Java | 21 |
 | Test Framework | TestNG |
 
+
 ### Current Automated Test Coverage
 
 | Test Scenario | Validation |
 |---|---|
+| Device configuration validation | Passed |
+| Unique device UDID validation | Passed |
+| Unique system port validation | Passed |
+| Connected-device filtering | Passed |
+| Device-specific Appium execution | Passed |
 | Home page verification | Passed |
 | Hello World text validation | Passed |
 | Toolbar visibility | Passed |
 | Floating Action Button interaction | Passed |
 | Snackbar visibility and exact message validation | Passed |
+| Application fatal exception detection | Passed |
+| Unrelated application crash filtering | Passed |
+| Synthetic crash report generation | Passed |
 | Automatic screenshot capture | Verified |
-| Allure result generation | Verified |
+| Android Logcat extraction | Verified |
+| Crash report attachment in Allure | Verified |
 | Screenshot attachment in Allure | Verified |
+| Device information in Allure | Verified |
+
 
 ### Execution Evidence
 
-The initial local execution successfully verified:
 
-- Appium session creation.
+The latest full TestNG execution successfully verified:
+
+- Appium session creation and teardown.
 - Android application launch.
 - Android compatibility dialog handling.
-- Home page element visibility.
-- Expected application text.
-- TestNG execution and teardown.
-- Screenshot capture through the TestNG listener.
-- Allure result and attachment generation.
-- Floating Action Button interaction.
-- Exact snackbar message assertion.
+- Device configuration validation and connected-device filtering.
+- Device-specific execution on Samsung Galaxy A06.
+- Home page and UI element verification.
+- Floating Action Button interaction and exact snackbar message assertion.
+- Automatic screenshot capture.
+- Android Logcat crash extraction using synthetic test data.
+- Application-specific crash filtering.
+- Crash report generation and Allure attachment.
+- Device information and diagnostic attachments in Allure.
 
-**Current baseline:** 2 automated tests passed on a physical Samsung Android device running Android 16, with zero failures, errors, or skipped tests.
+**Latest execution baseline:** 8 tests passed, 0 failures, 0 errors, and 0 skipped.
 
-The execution validates both application launch and interactive UI behavior, including exact snackbar message verification.
+**Verified environment:** One physical Samsung Galaxy A06 (SM-A066B), Android 16.
 
-Additional device coverage, cloud execution, parallel execution, and advanced mobile scenarios are planned enhancements.
+Cloud execution, actual parallel multi-device execution, and real-device crash injection remain future validation goals.
+
 ## Application Screenshot
 
 The following screenshot shows the sample Android application used for local automation validation.
@@ -250,8 +314,11 @@ The framework will be extended with the following capabilities:
 - [ ] Mobile permission handling scenarios
 - [ ] Keyboard and orientation testing
 - [ ] Network condition testing
-- [ ] Application crash and device log collection
-- [ ] Failure classification and diagnostics
+- [x] Android Logcat collection on test failure
+- [x] Application-specific fatal exception detection
+- [x] Crash report generation and Allure attachment
+- [ ] Native crash and ANR detection
+- [ ] Advanced failure classification and diagnostics
 - [ ] GitHub Actions CI/CD integration
 
 ## Future Enhancements

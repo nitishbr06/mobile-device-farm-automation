@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public final class LogcatUtils {
 
@@ -100,6 +102,104 @@ public final class LogcatUtils {
 
             System.err.println(
                     "Logcat capture failed: " + e.getMessage()
+            );
+
+            return null;
+        }
+    }
+    public static String extractApplicationCrash(
+            String logcatPath,
+            String packageName,
+            String testName
+    ) {
+
+        try {
+            Path logFile = Path.of(logcatPath);
+
+            if (!Files.exists(logFile)) {
+                System.err.println("Crash detection skipped: Logcat file not found.");
+                return null;
+            }
+
+            List<String> lines = Files.readAllLines(
+                    logFile,
+                    StandardCharsets.UTF_8
+            );
+
+            for (int i = 0; i < lines.size(); i++) {
+
+                if (!lines.get(i).contains("FATAL EXCEPTION")) {
+                    continue;
+                }
+
+                int start = Math.max(0, i - 2);
+                int end = Math.min(lines.size(), i + 80);
+
+                List<String> crashLines = lines.subList(start, end);
+
+                boolean belongsToApplication = crashLines.stream()
+                        .anyMatch(line -> line.contains(packageName));
+
+                if (!belongsToApplication) {
+                    continue;
+                }
+
+                Path crashDirectory = Path.of("logs", "crashes");
+                Files.createDirectories(crashDirectory);
+
+                String timestamp = LocalDateTime.now().format(
+                        DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
+                );
+
+                String safeTestName = testName.replaceAll(
+                        "[^a-zA-Z0-9_-]", "_"
+                );
+
+                Path crashReport = crashDirectory.resolve(
+                        safeTestName + "_crash_" + timestamp + ".txt"
+                );
+
+                StringBuilder report = new StringBuilder();
+
+                report.append("ANDROID APPLICATION CRASH DETECTED\n");
+                report.append("Test Name: ").append(testName).append("\n");
+                report.append("Package: ").append(packageName).append("\n");
+                report.append("Detection Time: ").append(timestamp).append("\n\n");
+                report.append("CRASH DETAILS:\n\n");
+
+                for (String line : crashLines) {
+
+                    if (line.contains("AndroidRuntime")
+                            || line.contains("Process:")
+                            || line.contains("FATAL EXCEPTION")) {
+
+                        report.append(line).append("\n");
+                    }
+                }
+
+                Files.writeString(
+                        crashReport,
+                        report.toString(),
+                        StandardCharsets.UTF_8
+                );
+
+                System.out.println(
+                        "Application crash detected: " + crashReport
+                );
+
+                return crashReport.toString();
+            }
+
+            System.out.println(
+                    "No application crash detected for: " + packageName
+            );
+
+            return null;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                    "Crash extraction failed: " + e.getMessage()
             );
 
             return null;

@@ -69,6 +69,7 @@ public class TestListener implements ITestListener {
             attachScreenshot(screenshotPath, testName);
         }
     }
+
     private void captureAndAttachLogcat(String testName) {
 
         AppiumDriver driver = DriverFactory.getDriver();
@@ -82,6 +83,7 @@ public class TestListener implements ITestListener {
             return;
         }
 
+        // Attach complete Android Logcat
         try (FileInputStream input =
                      new FileInputStream(new File(logcatPath))) {
 
@@ -102,7 +104,45 @@ public class TestListener implements ITestListener {
                     "Logcat attachment failed: " + e.getMessage()
             );
         }
+
+        // Detect and attach application crash report
+        String packageName =
+                "com.browserstack.browserstack_android_sample_app";
+
+        String crashReportPath =
+                LogcatUtils.extractApplicationCrash(
+                        logcatPath,
+                        packageName,
+                        testName
+                );
+
+        if (crashReportPath == null) {
+            return;
+        }
+
+        try (FileInputStream input =
+                     new FileInputStream(new File(crashReportPath))) {
+
+            Allure.addAttachment(
+                    testName + " Application Crash Report",
+                    "text/plain",
+                    input,
+                    ".txt"
+            );
+
+            System.out.println(
+                    "Application crash report attached to Allure: "
+                            + crashReportPath
+            );
+
+        } catch (IOException e) {
+
+            System.err.println(
+                    "Crash report attachment failed: " + e.getMessage()
+            );
+        }
     }
+
     private void attachDeviceInformation() {
 
         AppiumDriver driver = DriverFactory.getDriver();

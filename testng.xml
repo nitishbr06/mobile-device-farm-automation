@@ -13,6 +13,12 @@
         </classes>
     </test>
 
+    <test name="Android Crash Detection Tests">
+        <classes>
+            <class name="com.mobilefarm.tests.LogcatUtilsTest"/>
+        </classes>
+    </test>
+
     <test name="Device Execution Tests">
         <classes>
             <class name="com.mobilefarm.tests.DeviceExecutionTest"/>
