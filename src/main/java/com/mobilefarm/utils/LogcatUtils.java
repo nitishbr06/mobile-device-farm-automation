@@ -205,4 +205,92 @@ public final class LogcatUtils {
             return null;
         }
     }
+    public static String extractApplicationAnr(
+            String logcatPath,
+            String packageName,
+            String testName
+    ) {
+
+        try {
+            Path logFile = Path.of(logcatPath);
+
+            if (!Files.exists(logFile)) {
+                System.err.println("ANR detection skipped: Logcat file not found.");
+                return null;
+            }
+
+            List<String> lines = Files.readAllLines(
+                    logFile,
+                    StandardCharsets.UTF_8
+            );
+
+            for (int i = 0; i < lines.size(); i++) {
+
+                String currentLine = lines.get(i);
+
+                if (!currentLine.contains("ANR in ")
+                        || !currentLine.contains(packageName)) {
+                    continue;
+                }
+
+                int start = Math.max(0, i - 2);
+                int end = Math.min(lines.size(), i + 80);
+
+                List<String> anrLines = lines.subList(start, end);
+
+                Path anrDirectory = Path.of("logs", "anr");
+                Files.createDirectories(anrDirectory);
+
+                String timestamp = LocalDateTime.now().format(
+                        DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
+                );
+
+                String safeTestName = testName.replaceAll(
+                        "[^a-zA-Z0-9_-]", "_"
+                );
+
+                Path anrReport = anrDirectory.resolve(
+                        safeTestName + "_anr_" + timestamp + ".txt"
+                );
+
+                StringBuilder report = new StringBuilder();
+
+                report.append("ANDROID APPLICATION ANR DETECTED\n");
+                report.append("Test Name: ").append(testName).append("\n");
+                report.append("Package: ").append(packageName).append("\n");
+                report.append("Detection Time: ").append(timestamp).append("\n\n");
+                report.append("ANR DETAILS:\n\n");
+
+                for (String line : anrLines) {
+                    report.append(line).append("\n");
+                }
+
+                Files.writeString(
+                        anrReport,
+                        report.toString(),
+                        StandardCharsets.UTF_8
+                );
+
+                System.out.println(
+                        "Application ANR detected: " + anrReport
+                );
+
+                return anrReport.toString();
+            }
+
+            System.out.println(
+                    "No application ANR detected for: " + packageName
+            );
+
+            return null;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                    "ANR extraction failed: " + e.getMessage()
+            );
+
+            return null;
+        }
+    }
 }

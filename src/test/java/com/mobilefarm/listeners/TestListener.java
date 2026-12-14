@@ -116,30 +116,61 @@ public class TestListener implements ITestListener {
                         testName
                 );
 
-        if (crashReportPath == null) {
-            return;
+        if (crashReportPath != null) {
+
+            try (FileInputStream input =
+                         new FileInputStream(new File(crashReportPath))) {
+
+                Allure.addAttachment(
+                        testName + " Application Crash Report",
+                        "text/plain",
+                        input,
+                        ".txt"
+                );
+
+                System.out.println(
+                        "Application crash report attached to Allure: "
+                                + crashReportPath
+                );
+
+            } catch (IOException e) {
+
+                System.err.println(
+                        "Crash report attachment failed: " + e.getMessage()
+                );
+            }
         }
 
-        try (FileInputStream input =
-                     new FileInputStream(new File(crashReportPath))) {
+// Detect and attach application ANR report
+        String anrReportPath = LogcatUtils.extractApplicationAnr(
+                logcatPath,
+                packageName,
+                testName
+        );
 
-            Allure.addAttachment(
-                    testName + " Application Crash Report",
-                    "text/plain",
-                    input,
-                    ".txt"
-            );
+        if (anrReportPath != null) {
 
-            System.out.println(
-                    "Application crash report attached to Allure: "
-                            + crashReportPath
-            );
+            try (FileInputStream input =
+                         new FileInputStream(new File(anrReportPath))) {
 
-        } catch (IOException e) {
+                Allure.addAttachment(
+                        testName + " Application ANR Report",
+                        "text/plain",
+                        input,
+                        ".txt"
+                );
 
-            System.err.println(
-                    "Crash report attachment failed: " + e.getMessage()
-            );
+                System.out.println(
+                        "Application ANR report attached to Allure: "
+                                + anrReportPath
+                );
+
+            } catch (IOException e) {
+
+                System.err.println(
+                        "ANR report attachment failed: " + e.getMessage()
+                );
+            }
         }
     }
 

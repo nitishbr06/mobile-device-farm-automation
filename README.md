@@ -9,12 +9,13 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 
 - Local Android automation: Implemented and verified on Samsung Galaxy A06 (SM-A066B), Android 16.
 - Appium integration: Verified with Appium 3 and UiAutomator2.
-- TestNG execution: Verified with 8 passing automated tests.
+- TestNG execution: Verified with 10 passing automated tests.
 - Device configuration and connected-device filtering: Implemented and verified.
 - Automatic screenshot capture: Verified.
 - Android Logcat capture on test failure: Implemented.
 - Application-specific crash detection: Implemented and validated using synthetic Logcat data.
-- Crash report generation and Allure attachment: Verified.
+- Application-specific ANR detection: Implemented and validated using synthetic Logcat data.
+- Crash and ANR report generation with Allure attachments: Verified.
 - Allure reporting: Generated and verified.
 - BrowserStack cloud execution: Planned.
 - Parallel multi-device execution: Planned and not yet verified.
@@ -32,11 +33,11 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 - ThreadLocal-based Appium driver management.
 - Configurable device execution using device name, UDID, and system port.
 - Connected-device filtering for device-aware execution.
-- Automatic screenshots on test pass and failure.
 - Android Logcat capture on test failure.
 - Application-specific crash detection using AndroidRuntime logs.
-- Separate crash report generation.
-- Allure reporting with screenshots, device information, Logcat, and crash-report attachments.
+- Application-specific ANR detection using ActivityManager logs.
+- Separate crash and ANR report generation.
+- Allure reporting with screenshots, device information, Logcat, crash reports, and ANR reports.
 - Local Android device execution.
 - BrowserStack cloud execution architecture planned.
 
@@ -62,20 +63,16 @@ The framework follows a layered structure to promote maintainability, reusabilit
 ```text
 
 mobile-device-farm-automation/
-│
 ├── apps/
 │   └── browserstack_android_sample-debug.apk
-│
 ├── docs/
 │   └── assets/
 │       └── initial-app-screen.png
-│
 ├── logs/
+│   ├── anr/
 │   ├── crashes/
 │   └── logcat/
-│
 ├── screenshots/
-│
 ├── src/
 │   ├── main/
 │   │   └── java/com/mobilefarm/
@@ -88,7 +85,6 @@ mobile-device-farm-automation/
 │   │       └── utils/
 │   │           ├── ScreenshotUtils.java
 │   │           └── LogcatUtils.java
-│   │
 │   └── test/
 │       ├── java/com/mobilefarm/
 │       │   ├── listeners/
@@ -103,9 +99,9 @@ mobile-device-farm-automation/
 │       └── resources/
 │           ├── config/
 │           ├── testdata/
+│           │   ├── sample-anr-logcat.txt
 │           │   └── sample-crash-logcat.txt
 │           └── testng.xml
-│
 ├── pom.xml
 ├── .gitignore
 └── README.md
@@ -122,8 +118,8 @@ mobile-device-farm-automation/
 - **BaseTest:** Handles test setup, Android compatibility dialogs, and teardown.
 - **Page Objects:** Encapsulate application locators and user interactions.
 - **ScreenshotUtils:** Captures screenshots and stores them locally.
-- **LogcatUtils:** Captures Android Logcat and extracts application-specific crash details.
-- **TestListener:** Handles test lifecycle events and attaches screenshots, Logcat, device information, and crash reports to Allure.
+- **LogcatUtils:** Captures Android Logcat, detects application-specific fatal exceptions and ANR events, and generates separate diagnostic reports.
+- **TestListener:** Handles test lifecycle events and attaches screenshots, Logcat, device information, crash reports, and ANR reports to Allure.
 - **TestNG:** Controls test suite execution.
 - **Maven:** Manages dependencies and test execution.
 
@@ -224,7 +220,9 @@ The Allure report provides detailed test execution results and diagnostic attach
 - Screenshots captured during successful and failed UI tests.
 - Android Logcat attachments on test failures.
 - Separate application crash reports when matching fatal exceptions are detected.
-- Synthetic crash-detection test results.
+- Separate application ANR reports when matching ActivityManager ANR events are detected.
+- Synthetic crash and ANR detection test results.
+- Crash and ANR report attachments in Allure.
 
 The crash-detection tests are included in the main TestNG suite, making them part of regular Maven test execution.
 
@@ -265,6 +263,10 @@ The crash-detection tests are included in the main TestNG suite, making them par
 | Crash report attachment in Allure | Verified |
 | Screenshot attachment in Allure | Verified |
 | Device information in Allure | Verified |
+| Application-specific ANR detection | Passed |
+| Unrelated application ANR filtering | Passed |
+| Synthetic ANR report generation | Passed |
+| ANR report attachment in Allure | Verified |
 
 
 ### Execution Evidence
@@ -280,13 +282,16 @@ The latest full TestNG execution successfully verified:
 - Home page and UI element verification.
 - Floating Action Button interaction and exact snackbar message assertion.
 - Automatic screenshot capture.
-- Android Logcat crash extraction using synthetic test data.
+- Android Logcat crash and ANR detection validated using synthetic test data.
 - Application-specific crash filtering.
 - Crash report generation and Allure attachment.
+- Crash and ANR detection were validated using synthetic Logcat fixtures. Real-device crash and ANR injection have not yet been performed.
 - Device information and diagnostic attachments in Allure.
+- Application-specific ANR detection using synthetic Logcat data.
+- Unrelated application ANR filtering.
+- ANR report generation and Allure attachment.
 
-**Latest execution baseline:** 8 tests passed, 0 failures, 0 errors, and 0 skipped.
-
+**Latest execution baseline:** 10 tests passed, 0 failures, 0 errors, and 0 skipped.
 **Verified environment:** One physical Samsung Galaxy A06 (SM-A066B), Android 16.
 
 Cloud execution, actual parallel multi-device execution, and real-device crash injection remain future validation goals.
@@ -317,7 +322,10 @@ The framework will be extended with the following capabilities:
 - [x] Android Logcat collection on test failure
 - [x] Application-specific fatal exception detection
 - [x] Crash report generation and Allure attachment
-- [ ] Native crash and ANR detection
+- [x] Application-specific Android ANR detection
+- [x] ANR report generation and Allure attachment
+- [ ] Native crash detection
+- [ ] Real-device ANR injection and validation
 - [ ] Advanced failure classification and diagnostics
 - [ ] GitHub Actions CI/CD integration
 

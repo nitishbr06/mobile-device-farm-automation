@@ -96,5 +96,67 @@ public class LogcatUtilsTest {
                 "Crash from an unrelated application should be ignored."
         );
     }
+    @Test
+    public void verifyApplicationAnrExtraction() throws Exception {
+
+        String fixturePath =
+                "src/test/resources/testdata/sample-anr-logcat.txt";
+
+        String packageName =
+                "com.browserstack.browserstack_android_sample_app";
+
+        String reportPath = LogcatUtils.extractApplicationAnr(
+                fixturePath,
+                packageName,
+                "verifyApplicationAnrExtraction"
+        );
+
+        Assert.assertNotNull(
+                reportPath,
+                "ANR report should be generated."
+        );
+
+        Path report = Path.of(reportPath);
+
+        Assert.assertTrue(
+                Files.exists(report),
+                "ANR report file should exist."
+        );
+
+        String content = Files.readString(report);
+
+        Assert.assertTrue(content.contains("ANDROID APPLICATION ANR DETECTED"));
+        Assert.assertTrue(content.contains("ANR in " + packageName));
+        Assert.assertTrue(content.contains("Input dispatching timed out"));
+
+        try (InputStream input = Files.newInputStream(report)) {
+            Allure.addAttachment(
+                    "Synthetic Android ANR Report",
+                    "text/plain",
+                    input,
+                    ".txt"
+            );
+        }
+    }
+
+    @Test
+    public void verifyUnrelatedApplicationAnrIsIgnored() {
+
+        String fixturePath =
+                "src/test/resources/testdata/sample-anr-logcat.txt";
+
+        String unrelatedPackage = "com.example.unrelated.application";
+
+        String reportPath = LogcatUtils.extractApplicationAnr(
+                fixturePath,
+                unrelatedPackage,
+                "verifyUnrelatedApplicationAnrIsIgnored"
+        );
+
+        Assert.assertNull(
+                reportPath,
+                "ANR belonging to another application should be ignored."
+        );
+    }
 
 }
