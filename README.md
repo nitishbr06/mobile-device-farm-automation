@@ -9,13 +9,13 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 
 - Local Android automation: Implemented and verified on Samsung Galaxy A06 (SM-A066B), Android 16.
 - Appium integration: Verified with Appium 3 and UiAutomator2.
-- TestNG execution: Verified with 10 passing automated tests.
+- TestNG execution: Verified with 11 passing automated tests.
 - Device configuration and connected-device filtering: Implemented and verified.
 - Automatic screenshot capture: Verified.
 - Android Logcat capture on test failure: Implemented.
-- Application-specific crash detection: Implemented and validated using synthetic Logcat data.
+- Application-specific crash detection: Implemented and validated using synthetic Logcat data and a controlled real-device crash.
 - Application-specific ANR detection: Implemented and validated using synthetic Logcat data.
-- Crash and ANR report generation with Allure attachments: Verified.
+- Crash and ANR report generation with Allure attachments: Verified using synthetic data; real-device crash report attachment also verified.
 - Allure reporting: Generated and verified.
 - BrowserStack cloud execution: Planned.
 - Parallel multi-device execution: Planned and not yet verified.
@@ -40,6 +40,7 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 - Allure reporting with screenshots, device information, Logcat, crash reports, and ANR reports.
 - Local Android device execution.
 - BrowserStack cloud execution architecture planned.
+- Real-device Android application crash detection and diagnostic report generation.
 
 
 ## Technology Stack
@@ -62,49 +63,74 @@ The framework follows a layered structure to promote maintainability, reusabilit
 
 ```text
 
+
 mobile-device-farm-automation/
+│
 ├── apps/
 │   └── browserstack_android_sample-debug.apk
+│
 ├── docs/
 │   └── assets/
 │       └── initial-app-screen.png
+│
 ├── logs/
 │   ├── anr/
 │   ├── crashes/
-│   └── logcat/
+│   ├── logcat/
+│   └── real-device/
+│       └── samsung-app-crash-logcat.txt
+│
 ├── screenshots/
+│
 ├── src/
 │   ├── main/
-│   │   └── java/com/mobilefarm/
-│   │       ├── base/
-│   │       │   └── DriverFactory.java
-│   │       ├── config/
-│   │       │   └── DeviceConfig.java
-│   │       ├── pages/
-│   │       │   └── HomePage.java
-│   │       └── utils/
-│   │           ├── ScreenshotUtils.java
-│   │           └── LogcatUtils.java
+│   │   └── java/
+│   │       └── com/
+│   │           └── mobilefarm/
+│   │               ├── base/
+│   │               │   └── DriverFactory.java
+│   │               │
+│   │               ├── config/
+│   │               │   ├── DeviceConfig.java
+│   │               │   └── DeviceConfigProvider.java
+│   │               │
+│   │               ├── pages/
+│   │               │   └── HomePage.java
+│   │               │
+│   │               └── utils/
+│   │                   ├── ScreenshotUtils.java
+│   │                   └── LogcatUtils.java
+│   │
 │   └── test/
-│       ├── java/com/mobilefarm/
-│       │   ├── listeners/
-│       │   │   └── TestListener.java
-│       │   └── tests/
-│       │       ├── BaseTest.java
-│       │       ├── DeviceConfigProviderTest.java
-│       │       ├── DeviceExecutionTest.java
-│       │       ├── DeviceAwareHomePageTest.java
-│       │       ├── HomePageTest.java
-│       │       └── LogcatUtilsTest.java
+│       ├── java/
+│       │   └── com/
+│       │       └── mobilefarm/
+│       │           ├── listeners/
+│       │           │   └── TestListener.java
+│       │           │
+│       │           ├── tests/
+│       │           │   ├── BaseTest.java
+│       │           │   ├── DeviceConfigProviderTest.java
+│       │           │   ├── DeviceExecutionTest.java
+│       │           │   ├── DeviceAwareHomePageTest.java
+│       │           │   ├── HomePageTest.java
+│       │           │   └── LogcatUtilsTest.java
+│       │           │
+│       │           └── utils/
+│       │               └── DeviceDataProvider.java
+│       │
 │       └── resources/
 │           ├── config/
 │           ├── testdata/
 │           │   ├── sample-anr-logcat.txt
 │           │   └── sample-crash-logcat.txt
+│           │
 │           └── testng.xml
-├── pom.xml
+│
 ├── .gitignore
+├── pom.xml
 └── README.md
+
 
 ```
 
@@ -258,6 +284,9 @@ The crash-detection tests are included in the main TestNG suite, making them par
 | Application fatal exception detection | Passed |
 | Unrelated application crash filtering | Passed |
 | Synthetic crash report generation | Passed |
+| Real-device crash detection using Samsung Galaxy A06 | Passed |
+| Real-device crash report generation | Passed |
+| Real-device crash report attachment in Allure | Verified |
 | Automatic screenshot capture | Verified |
 | Android Logcat extraction | Verified |
 | Crash report attachment in Allure | Verified |
@@ -275,26 +304,25 @@ The crash-detection tests are included in the main TestNG suite, making them par
 The latest full TestNG execution successfully verified:
 
 - Appium session creation and teardown.
-- Android application launch.
-- Android compatibility dialog handling.
+- Android application launch and compatibility dialog handling.
 - Device configuration validation and connected-device filtering.
 - Device-specific execution on Samsung Galaxy A06.
-- Home page and UI element verification.
+- Home page, toolbar, Hello World text, and UI element verification.
 - Floating Action Button interaction and exact snackbar message assertion.
 - Automatic screenshot capture.
-- Android Logcat crash and ANR detection validated using synthetic test data.
-- Application-specific crash filtering.
-- Crash report generation and Allure attachment.
-- Crash and ANR detection were validated using synthetic Logcat fixtures. Real-device crash and ANR injection have not yet been performed.
+- Android Logcat collection and diagnostic attachment.
+- Synthetic application crash detection and unrelated application filtering.
+- Synthetic crash report generation and Allure attachment.
+- Synthetic application ANR detection and unrelated application filtering.
+- Synthetic ANR report generation and Allure attachment.
+- Controlled real-device application crash using ADB.
+- Real-device Logcat crash evidence extraction.
+- Real-device crash report generation and Allure attachment.
 - Device information and diagnostic attachments in Allure.
-- Application-specific ANR detection using synthetic Logcat data.
-- Unrelated application ANR filtering.
-- ANR report generation and Allure attachment.
 
-**Latest execution baseline:** 10 tests passed, 0 failures, 0 errors, and 0 skipped.
-**Verified environment:** One physical Samsung Galaxy A06 (SM-A066B), Android 16.
+**Latest execution baseline:** 11 tests passed, 0 failures, 0 errors, and 0 skipped.**Verified environment:** One physical Samsung Galaxy A06 (SM-A066B), Android 16.
 
-Cloud execution, actual parallel multi-device execution, and real-device crash injection remain future validation goals.
+BrowserStack cloud execution, actual parallel multi-device execution, and real-device ANR validation remain future validation goals.
 
 ## Application Screenshot
 
@@ -313,6 +341,7 @@ The framework will be extended with the following capabilities:
 - [x] Local Android device execution
 - [x] Automatic screenshot capture
 - [x] Allure reporting
+- [x] Controlled real-device application crash validation
 - [ ] BrowserStack cloud device execution
 - [ ] Parallel execution across multiple devices
 - [ ] Multi-device and Android OS version matrix
@@ -331,8 +360,7 @@ The framework will be extended with the following capabilities:
 
 ## Future Enhancements
 
-The long-term objective is to evolve this framework into a scalable mobile device farm automation solution supporting multiple Android devices, cloud execution, parallel test orchestration, centralized reporting, and failure diagnostics.
-
+BrowserStack cloud execution, parallel multi-device execution, and real-device ANR validation remain future validation goals.
 ## Author
 
 **Nitish Bharadwaj R.**

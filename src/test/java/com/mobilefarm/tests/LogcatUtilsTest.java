@@ -6,6 +6,7 @@ import com.mobilefarm.utils.LogcatUtils;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Files;
 import io.qameta.allure.Allure;
@@ -156,6 +157,47 @@ public class LogcatUtilsTest {
         Assert.assertNull(
                 reportPath,
                 "ANR belonging to another application should be ignored."
+        );
+    }
+
+    @Test
+    public void verifyRealDeviceCrashExtraction() throws IOException {
+
+        String logcatPath =
+                "src/test/resources/testdata/real-device-crash-logcat.txt";
+
+        String packageName =
+                "com.browserstack.browserstack_android_sample_app";
+
+        String reportPath = LogcatUtils.extractApplicationCrash(
+                logcatPath,
+                packageName,
+                "RealDeviceCrashValidation"
+        );
+
+        Assert.assertNotNull(
+                reportPath,
+                "Real-device application crash should be detected."
+        );
+
+        String report = Files.readString(Path.of(reportPath));
+
+        Assert.assertTrue(
+                report.contains("ANDROID APPLICATION CRASH DETECTED")
+        );
+
+        Assert.assertTrue(
+                report.contains("FATAL EXCEPTION")
+        );
+
+        Assert.assertTrue(
+                report.contains(packageName)
+        );
+
+        Allure.addAttachment(
+                "Real Device Crash Report",
+                "text/plain",
+                report
         );
     }
 

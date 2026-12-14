@@ -1,0 +1,31 @@
+12-14 16:14:49.470 E/HfLooper( 1253): dst->data[10.000000,0.000000,0.000000]
+12-14 16:14:49.670 E/HfLooper( 1253): dst->data[10.000000,9449.000000,2690.000000]
+12-14 16:14:49.870 E/HfLooper( 1253): dst->data[10.000000,0.000000,0.000000]
+12-14 16:14:49.876 D/SemWifiUsabilityStatsMonitor( 1806): onWifiUsabilityStats - seqNum 4420, isSameBssidAndFreq true
+12-14 16:14:49.998 D/io_stats(  636): !@   8,32 r 2772171 68106988 w 1163005 21621020 d 153169 105408876 f 84847 399427 iot 1969564 0 th 0 0 0 pt 0 inp 0 0 50823.814
+12-14 16:14:50.072 E/HfLooper( 1253): dst->data[10.000000,0.000000,0.000000]
+12-14 16:14:50.148 I/adbd    ( 3250): adbd service requested 'shell,v2,TERM=xterm-256color,raw:am crash com.browserstack.browserstack_android_sample_app'
+12-14 16:14:50.216 D/AndroidRuntime(23227): Shutting down VM
+--------- beginning of crash
+12-14 16:14:50.219 E/AndroidRuntime(23227): FATAL EXCEPTION: main
+12-14 16:14:50.219 E/AndroidRuntime(23227): Process: com.browserstack.browserstack_android_sample_app, PID: 23227
+12-14 16:14:50.219 E/AndroidRuntime(23227): android.app.RemoteServiceException$CrashedByAdbException: shell-induced crash
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2796)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(ActivityThread.java:0)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3205)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.os.Handler.dispatchMessage(Handler.java:132)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.os.Looper.dispatchMessage(Looper.java:358)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.os.Looper.loopOnce(Looper.java:288)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.os.Looper.loop(Looper.java:392)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at android.app.ActivityThread.main(ActivityThread.java:10346)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at java.lang.reflect.Method.invoke(Native Method)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:638)
+12-14 16:14:50.219 E/AndroidRuntime(23227): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:972)
+12-14 16:14:50.237 I/DropBoxManagerService( 1806): add tag=data_app_crash isTagEnabled=true flags=0x2
+12-14 16:14:50.243 D/Debug   ( 1806): low && ship && 3rdparty app crash, do not dump
+12-14 16:14:50.247 W/ActivityManager( 1806): crash : com.browserstack.browserstack_android_sample_app,10033
+12-14 16:14:50.252 W/ActivityTaskManager( 1806):   Force finishing activity com.browserstack.browserstack_android_sample_app/.MainActivity
+12-14 16:14:50.253 D/WindowManager( 1806): Transition is created, t=TransitionRecord{82b89ea id=-1 type=CLOSE flags=0x10 parallelCollectType=NONE recentsDisplayId=-1}, caller=com.android.server.wm.Transition.<init>:203 com.android.server.wm.TransitionController.createTransition:17 com.android.server.wm.TransitionController.requestTransitionIfNeeded:52 com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda1.accept:145 com.android.server.wm.Task.forAllLeafTasks:6
+12-14 16:14:50.253 D/BLASTSyncEngine( 1806): SyncGroup is created, id=259, name=Transition-CLOSE, caller=com.android.server.wm.BLASTSyncEngine.prepareSyncSet:60 com.android.server.wm.TransitionController.moveToCollecting:67 com.android.server.wm.TransitionController.createTransition:45 com.android.server.wm.TransitionController.requestTransitionIfNeeded:52 com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda1.accept:145 com.android.server.wm.Task.forAllLeafTasks:6 com.android.server.wm.WindowContainer.forAllLeafTasks:4
+12-14 16:14:50.254 W/BLASTSyncEngine( 1806): setSyncMethod, id=259, method=0, caller=com.android.server.wm.TransitionController.moveToCollecting:80 com.android.server.wm.TransitionController.createTransition:45 com.android.server.wm.TransitionController.requestTransitionIfNeeded:52
+12-14 16:14:50.254 V/WindowManager( 1806): Start collecting in Transition: TransitionRecord{82b89ea id=259 type=CLOSE flags=0x10 parallelCollectType=NONE recentsDisplayId=-1}, caller=com.android.server.wm.TransitionController.createTransition:45 com.android.server.wm.TransitionController.requestTransitionIfNeeded:52 com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda1.accept:145 com.android.server.wm.Task.forAllLeafTasks:6 com.android.server.wm.WindowContainer.forAllLeafTasks:4
