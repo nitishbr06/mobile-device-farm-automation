@@ -5,46 +5,45 @@ A scalable mobile test automation framework built using **Java, Appium, TestNG, 
 The framework is designed to support reliable mobile test execution, reusable Page Object Model (POM) architecture, automated screenshots, test reporting, and future parallel execution across multiple devices.
 
 
+
 ## Project Status
 
 - Local Android automation: Implemented and verified on Samsung Galaxy A06 (SM-A066B), Android 16.
 - Appium integration: Verified with Appium 3 and UiAutomator2.
-- TestNG execution: Verified with 11 passing automated tests.
+- TestNG execution: 13 automated tests passed, 0 failures, 0 errors, and 0 skipped (15 December 2026).
 - Device configuration and connected-device filtering: Implemented and verified.
-- Automatic screenshot capture: Verified.
-- Android Logcat capture on test failure: Implemented.
-- Application-specific crash detection: Implemented and validated using synthetic Logcat data and a controlled real-device crash.
+- Device-specific local execution: Verified.
+- Automatic screenshot capture: Verified on successful and failed UI tests.
+- Android Logcat capture on test failure: Implemented and verified on a physical Android device.
+- Device-specific Logcat filenames: Include test name, device UDID, and millisecond timestamp.
+- Application-specific crash detection: Implemented and validated using synthetic Logcat data and controlled real-device crash evidence.
 - Application-specific ANR detection: Implemented and validated using synthetic Logcat data.
-- Crash and ANR report generation with Allure attachments: Verified using synthetic data; real-device crash report attachment also verified.
-- Allure reporting: Generated and verified.
+- Crash and ANR report generation with Allure attachments: Verified.
+- Allure reporting: Generated and verified with screenshots, device information, and diagnostic attachments.
 - BrowserStack cloud execution: Implemented and verified on Google Pixel 8, Android 14.0.
 - BrowserStack screenshot capture and device information in Allure: Verified.
-- BrowserStack test execution through a dedicated TestNG suite: Verified.
-- Parallel multi-device execution: Planned and not yet verified.
+- Parallel multi-device execution: Planned; actual parallel execution across multiple physical devices is not yet verified.
 - CI/CD integration: Planned.
-
-
 
 ## Key Highlights
 
-- Java-based mobile automation framework.
-- Appium 3 with UiAutomator2.
-- TestNG test execution and lifecycle management.
-- Page Object Model (POM).
-- Maven dependency and build management.
+- Java 21-based Android mobile automation framework.
+- Appium 3 with UiAutomator2 for Android automation.
+- TestNG-based test execution and lifecycle management.
+- Page Object Model (POM) for maintainable test design.
+- Maven-based build and dependency management.
 - ThreadLocal-based Appium driver management.
 - Configurable device execution using device name, UDID, and system port.
-- Connected-device filtering for device-aware execution.
+- Connected-device filtering for device-aware test execution.
+- Support for local Android and BrowserStack cloud execution.
 - Android Logcat capture on test failure.
 - Application-specific crash detection using AndroidRuntime logs.
 - Application-specific ANR detection using ActivityManager logs.
-- Separate crash and ANR report generation.
-- Allure reporting with screenshots, device information, Logcat, crash reports, and ANR reports.
-- Local Android device execution.
-- BrowserStack cloud execution using configurable device and OS capabilities.
+- Separate crash and ANR diagnostic report generation.
+- Allure reports with screenshots, device information, and diagnostic attachments.
 - Separate TestNG suites for local and BrowserStack execution.
-- Cloud device screenshots and execution metadata attached to Allure reports.
-- Real-device Android application crash detection and diagnostic report generation.
+- Device-specific Logcat filenames for diagnostic traceability.
+- Multi-device execution architecture designed for independent device configurations.
 
 
 ## Technology Stack
@@ -52,13 +51,14 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 | Technology | Purpose |
 |---|---|
 | Java 21 | Programming language |
-| Appium 3 | Mobile automation |
+| Appium 3 | Mobile automation server |
 | UiAutomator2 | Android automation driver |
-| TestNG | Test execution and assertions |
+| Appium Java Client 10.0.0 | Java client for Appium interactions |
+| TestNG 7.11.0 | Test execution, assertions, and lifecycle management |
 | Maven | Build and dependency management |
-| Selenium | Mobile element interactions and waits |
-| Allure | Test reporting |
-| BrowserStack | Cloud device testing integration |
+| Selenium | WebDriver-based element interactions and wait mechanisms |
+| Allure 2.29.1 | Test reporting and execution evidence |
+| BrowserStack App Automate | Cloud-based Android device execution |
 | Git & GitHub | Version control and collaboration |
 
 ## Project Architecture
@@ -66,8 +66,6 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 The framework follows a layered structure to promote maintainability, reusability, and separation of concerns.
 
 ```text
-
-
 mobile-device-farm-automation/
 │
 ├── apps/
@@ -77,67 +75,55 @@ mobile-device-farm-automation/
 │   └── assets/
 │       └── initial-app-screen.png
 │
-├── logs/
-│   ├── anr/
-│   ├── crashes/
-│   ├── logcat/
-│   └── real-device/
-│       └── samsung-app-crash-logcat.txt
-│
-├── screenshots/
-│
 ├── src/
 │   ├── main/
-│   │   └── java/
-│   │       └── com/
-│   │           └── mobilefarm/
-│   │               ├── base/
-│   │               │   └── DriverFactory.java
-│   │               │
-│   │               ├── config/
-│   │               │   ├── DeviceConfig.java
-│   │               │   └── DeviceConfigProvider.java
-│   │               │
-│   │               ├── pages/
-│   │               │   └── HomePage.java
-│   │               │
-│   │               └── utils/
-│   │                   ├── ScreenshotUtils.java
-│   │                   └── LogcatUtils.java
+│   │   └── java/com/mobilefarm/
+│   │       ├── base/
+│   │       │   └── DriverFactory.java
+│   │       ├── config/
+│   │       │   ├── DeviceConfig.java
+│   │       │   └── DeviceConfigProvider.java
+│   │       ├── pages/
+│   │       │   └── HomePage.java
+│   │       └── utils/
+│   │           ├── LogcatUtils.java
+│   │           └── ScreenshotUtils.java
 │   │
 │   └── test/
-│       ├── java/
-│       │   └── com/
-│       │       └── mobilefarm/
-│       │           ├── listeners/
-│       │           │   └── TestListener.java
-│       │           │
-│       │           ├── tests/
-│       │           │   ├── BaseTest.java
-│       │           │   ├── DeviceConfigProviderTest.java
-│       │           │   ├── DeviceExecutionTest.java
-│       │           │   ├── DeviceAwareHomePageTest.java
-│       │           │   ├── HomePageTest.java
-│       │           │   └── LogcatUtilsTest.java
-│       │           │
-│       │           └── utils/
-│       │               └── DeviceDataProvider.java
+│       ├── java/com/mobilefarm/
+│       │   ├── listeners/
+│       │   │   └── TestListener.java
+│       │   └── tests/
+│       │       ├── BaseTest.java
+│       │       ├── DeviceAwareHomePageTest.java
+│       │       ├── DeviceConfigProviderTest.java
+│       │       ├── DeviceDataProvider.java
+│       │       ├── DeviceExecutionTest.java
+│       │       ├── HomePageTest.java
+│       │       └── LogcatUtilsTest.java
 │       │
 │       └── resources/
-│           ├── config/
-│           ├── testdata/
-│           │   ├── sample-anr-logcat.txt
-│           │   └── sample-crash-logcat.txt
-│           │
-│           └── testng.xml
+│           └── testdata/
+│               ├── real-device-crash-logcat.txt
+│               ├── sample-anr-logcat.txt
+│               └── sample-crash-logcat.txt
 │
-├── .gitignore
+├── testng.xml
+├── testng-browserstack.xml
 ├── pom.xml
+├── .gitignore
 └── README.md
-
-
 ```
 
+### Runtime and Generated Directories
+
+The following directories contain execution output and diagnostic evidence. They are generated or populated during testing:
+
+- `logs/` – Logcat, crash, and ANR diagnostic files.
+- `log/` – BrowserStack SDK logs and metrics.
+- `screenshots/` – Captured application screenshots.
+- `reports/` – Generated Allure reports.
+- `target/` – Maven build output and test results.
 
 ### Architecture Components
 
@@ -157,7 +143,7 @@ mobile-device-farm-automation/
 
 ## Prerequisites
 
-Ensure the following tools are installed:
+Ensure the following tools and dependencies are installed:
 
 - Java JDK 21
 - Apache Maven 3.9+
@@ -168,7 +154,21 @@ Ensure the following tools are installed:
 - Android device with USB debugging enabled
 - Allure CLI (for generating and viewing reports)
 
-For BrowserStack cloud execution:
+### Verify the installations
+
+```bash
+java -version
+mvn -version
+node -v
+npm -v
+adb version
+appium --version
+appium driver list --installed
+allure --version
+```
+
+### For BrowserStack cloud execution
+
 - BrowserStack account with App Automate access.
 - BrowserStack username and access key.
 - Uploaded Android APK and BrowserStack app ID.
@@ -176,12 +176,10 @@ For BrowserStack cloud execution:
 ## Local Android Setup
 
 ### 1. Clone the repository
-
-```bash
+```
 git clone https://github.com/nitishbr06/mobile-device-farm-automation.git
 cd mobile-device-farm-automation
 ```
-
 ### 2. Install Appium and UiAutomator2
 
 ```bash
@@ -195,7 +193,7 @@ appium driver install uiautomator2
 appium
 ```
 
-The default server URL is:
+Default Appium server URL:
 
 ```text
 http://127.0.0.1:4723
@@ -209,19 +207,30 @@ Enable USB debugging and verify the device connection:
 adb devices
 ```
 
-### 5. Configure environment variables
+### 5. Configure single-device execution
 
 Open a new terminal in the project directory and configure:
 
 ```bash
 export EXECUTION_MODE=local
-export ANDROID_UDID=YOUR_DEVICE_UDID
+export ANDROID_UDID="YOUR_DEVICE_UDID"
 export ANDROID_DEVICE_NAME="YOUR_DEVICE_NAME"
+export ANDROID_PLATFORM_VERSION="16"
+export ANDROID_SYSTEM_PORT=8200
 export APP_PATH="$PWD/apps/browserstack_android_sample-debug.apk"
-export APPIUM_SERVER_URL=http://127.0.0.1:4723
+export APPIUM_SERVER_URL="http://127.0.0.1:4723"
 ```
 
-Replace the device UDID and device name with your connected Android device details.
+Replace the device UDID, device name, and Android version with your connected device details.
+
+| Environment Variable | Purpose | Default |
+|---|---|---|
+| ANDROID_DEVICE_NAME | Android device name | Android Device |
+| ANDROID_UDID | Connected device UDID | Required |
+| ANDROID_PLATFORM_VERSION | Android OS version | Empty |
+| ANDROID_SYSTEM_PORT | UiAutomator2 system port | 8200 |
+| APPIUM_SERVER_URL | Appium server endpoint | http://127.0.0.1:4723 |
+| APP_PATH | Android APK location | Configure before execution |
 
 ### 6. Execute mobile tests
 
@@ -231,90 +240,109 @@ mvn clean test
 
 Maven Surefire executes the TestNG suite defined in `testng.xml`.
 
+### Multi-device configuration
+
+The framework also supports loading multiple device configurations through environment variables.
+
+```bash
+export ANDROID_DEVICE_NAMES="Samsung Galaxy A06,Google Pixel 8"
+export ANDROID_UDIDS="DEVICE_UDID_1,DEVICE_UDID_2"
+export ANDROID_SYSTEM_PORTS="8200,8201"
+export ANDROID_PLATFORM_VERSION="16"
+export APPIUM_SERVER_URL="http://127.0.0.1:4723"
+```
+
+Each device must have a unique UDID and UiAutomator2 system port. The framework validates these configurations before execution.
+
+**Note:** Multi-device configuration and connected-device filtering are implemented. Parallel execution across multiple physical devices remains pending practical validation.
+
 ## BrowserStack Cloud Execution
 
-The framework supports remote Android application testing using BrowserStack App Automate.
+The framework supports Android cloud-device execution through BrowserStack App Automate.
 
-### 1. Configure BrowserStack Credentials
+### 1. Configure BrowserStack credentials
 
-Set the BrowserStack credentials as environment variables:
+Set the following environment variables:
 
 ```bash
-export BROWSERSTACK_USERNAME="your_username"
-export BROWSERSTACK_ACCESS_KEY="your_access_key"
+export BROWSERSTACK_USERNAME="your_browserstack_username"
+export BROWSERSTACK_ACCESS_KEY="your_browserstack_access_key"
+export BROWSERSTACK_APP_ID="bs://your_uploaded_app_id"
 ```
 
-### 2. Upload the Android APK
+Upload the Android APK to BrowserStack App Automate and use the returned app ID.
 
-Upload the Android application APK through the BrowserStack App Automate upload API.
+### 2. Configure the cloud device
 
-After a successful upload, BrowserStack returns an application ID.
-
-Set the application ID:
+Optional environment variables:
 
 ```bash
-export BROWSERSTACK_APP_ID="bs://your_app_id"
-```
-
-### 3. Configure Cloud Device
-
-Configure the execution mode and target cloud device:
-
-```bash
-export EXECUTION_MODE=browserstack
 export BS_DEVICE_NAME="Google Pixel 8"
 export BS_OS_VERSION="14.0"
+export EXECUTION_MODE="browserstack"
 ```
 
-### 4. Execute BrowserStack Tests
+Defaults:
+- Device: Google Pixel 8
+- OS version: 14.0
+- Project: Mobile Device Farm Automation
+- Build: Mobile Automation Build
 
-Run the dedicated BrowserStack TestNG suite:
+BrowserStack debug and network logs are enabled through `bstack:options`.
+
+### 3. Execute BrowserStack tests
 
 ```bash
-mvn -Dsurefire.suiteXmlFiles=testng-browserstack.xml \
--Dexecution.mode=browserstack clean test
+mvn -Dsurefire.suiteXmlFiles=testng-browserstack.xml -Dexecution.mode=browserstack clean test
 ```
 
-The dedicated suite executes the `HomePageTest` scenarios on the configured BrowserStack device.
+The BrowserStack TestNG suite executes the configured cloud test scenarios.
 
-### 5. View Execution Results
+### 4. Verified execution
 
-BrowserStack provides remote session information and execution evidence through its App Automate dashboard.
-
-Allure results include screenshots and available device information from the cloud execution.
+- Cloud execution verified on Google Pixel 8.
+- Android OS version: 14.0.
+- Two HomePage test scenarios passed.
+- BrowserStack session information and screenshots integrated into Allure reporting.
 
 ## Allure Reporting
 
 The framework generates Allure results during test execution.
 
-Generate the HTML report:
+### Generate the HTML report
 
 ```bash
 allure generate target/allure-results --clean -o reports/allure-report
 ```
 
-Open the report:
+### Open the report
 
 ```bash
 allure open reports/allure-report
 ```
 
+### Reporting capabilities
 
-The Allure report provides detailed test execution results and diagnostic attachments.
+The Allure report provides:
 
-**Available reporting capabilities:**
 - Test execution status and duration.
 - Device name, UDID, platform, and Android version.
 - Screenshots captured during successful and failed UI tests.
 - Android Logcat attachments on test failures.
-- Separate application crash reports when matching fatal exceptions are detected.
-- Separate application ANR reports when matching ActivityManager ANR events are detected.
+- Application-specific crash detection using AndroidRuntime logs.
+- Application-specific ANR detection using ActivityManager logs.
+- Separate crash and ANR diagnostic reports when matching events are detected.
 - Synthetic crash and ANR detection test results.
-- Crash and ANR report attachments in Allure.
-- BrowserStack cloud device name, platform, Android version, and session information where available.
+- Crash extraction validated using real-device crash evidence.
+- BrowserStack cloud device information and session details where available.
 - Screenshots captured from remote BrowserStack devices and attached to Allure reports.
 
-The crash-detection tests are included in the main TestNG suite, making them part of regular Maven test execution.
+### Diagnostic validation
+
+- Live Logcat capture on test failure was verified using an intentionally failed diagnostic test.
+- Crash detection was validated using synthetic Logcat data and real-device crash evidence.
+- ANR detection was validated using synthetic Logcat data. Real-device ANR validation is not yet completed.
+- Crash and ANR diagnostic tests are included in the main TestNG suite.
 
 
 ## Test Execution and Validation
@@ -323,7 +351,7 @@ The crash-detection tests are included in the main TestNG suite, making them par
 
 | Component | Verified Configuration |
 |---|---|
-| Device | Samsung SM-A066B |
+| Device | Samsung Galaxy A06 (SM-A066B) |
 | Operating System | Android 16 |
 | Automation Server | Appium 3.6.0 |
 | Automation Driver | UiAutomator2 8.2.2 |
@@ -344,39 +372,36 @@ The crash-detection tests are included in the main TestNG suite, making them par
 | Test Scenarios | 2 |
 | Test Result | 2 Passed, 0 Failed |
 
-### Current Automated Test Coverage
+### Automated Validation Coverage
 
-| Test Scenario | Validation |
+The following table describes the framework's validated capabilities. These rows represent validation areas and evidence, not separate TestNG test-method counts.
+
+| Validation Area | Verified Capability |
 |---|---|
-| Device configuration validation | Passed |
-| Unique device UDID validation | Passed |
-| Unique system port validation | Passed |
-| Connected-device filtering | Passed |
-| Device-specific Appium execution | Passed |
-| Home page verification | Passed |
-| Hello World text validation | Passed |
-| Toolbar visibility | Passed |
-| Floating Action Button interaction | Passed |
-| Snackbar visibility and exact message validation | Passed |
-| Application fatal exception detection | Passed |
-| Unrelated application crash filtering | Passed |
-| Synthetic crash report generation | Passed |
-| Real-device crash detection using Samsung Galaxy A06 | Passed |
-| Real-device crash report generation | Passed |
-| Real-device crash report attachment in Allure | Verified |
-| Automatic screenshot capture | Verified |
-| Android Logcat extraction | Verified |
-| Crash report attachment in Allure | Verified |
-| Screenshot attachment in Allure | Verified |
-| Device information in Allure | Verified |
-| Application-specific ANR detection | Passed |
-| Unrelated application ANR filtering | Passed |
-| Synthetic ANR report generation | Passed |
-| ANR report attachment in Allure | Verified |
+| Device configuration | Device configuration validation |
+| Device configuration | Unique device UDID validation |
+| Device configuration | Unique system port validation |
+| Device discovery | Connected-device filtering |
+| Device execution | Device-specific Appium execution |
+| Home page | Home page and Hello World text verification |
+| Home page | Toolbar visibility |
+| UI interaction | Floating Action Button interaction |
+| UI interaction | Snackbar visibility and exact message validation |
+| Crash diagnostics | Application-specific fatal exception detection |
+| Crash diagnostics | Unrelated application crash filtering |
+| Crash diagnostics | Synthetic crash report generation |
+| Crash diagnostics | Real-device crash evidence extraction |
+| Crash diagnostics | Real-device crash report generation and Allure attachment |
+| ANR diagnostics | Application-specific ANR detection |
+| ANR diagnostics | Unrelated application ANR filtering |
+| ANR diagnostics | Synthetic ANR report generation and Allure attachment |
+| Test evidence | Automatic screenshot capture |
+| Test evidence | Screenshot attachment in Allure |
+| Test evidence | Device information in Allure |
+| Test diagnostics | Logcat extraction and attachment |
+| Test diagnostics | Device-specific Logcat filenames |
 
-
-### Execution Evidence
-
+### Local Execution Evidence
 
 The latest full TestNG execution successfully verified:
 
@@ -387,7 +412,6 @@ The latest full TestNG execution successfully verified:
 - Home page, toolbar, Hello World text, and UI element verification.
 - Floating Action Button interaction and exact snackbar message assertion.
 - Automatic screenshot capture.
-- Android Logcat collection and diagnostic attachment.
 - Synthetic application crash detection and unrelated application filtering.
 - Synthetic crash report generation and Allure attachment.
 - Synthetic application ANR detection and unrelated application filtering.
@@ -411,17 +435,18 @@ The BrowserStack cloud execution successfully verified:
 - Device information attached to Allure.
 - Successful execution of both HomePageTest scenarios.
 
+### Execution Baselines
+
+**Local execution baseline:** 13 TestNG tests passed, 0 failures, 0 errors, and 0 skipped (15 December 2026).
+
 **BrowserStack execution baseline:** 2 tests passed, 0 failures, 0 errors, and 0 skipped.
 
-**Verified environment:** Google Pixel 8, Android 14.0.
+**Live Logcat failure-capture validation:** Verified separately using an intentionally failed diagnostic test. Android Logcat and screenshot attachments were successfully captured in Allure. This diagnostic test is not included in the 13-test baseline.
 
-**Latest execution baseline:** 13 tests passed, 0 failures, 0 errors, and 0 skipped (15 December 2026).
+**Real-device crash validation:** Verified using controlled ADB crash evidence on Samsung Galaxy A06.
 
-**Live Logcat validation:** Successfully captured Android Logcat with device UDID and millisecond timestamp in the filename. Screenshot and Logcat attachments verified in Allure.
+**Real-device ANR validation:** Pending. Current ANR validation uses synthetic Logcat data.
 
-**Verified environment:** One physical Samsung Galaxy A06 (SM-A066B), Android 16.
-
-Parallel multi-device execution and real-device ANR validation remain future validation goals. BrowserStack cloud execution has been successfully implemented and verified.
 ## Application Screenshot
 
 The following screenshot shows the sample Android application used for local automation validation.
@@ -430,36 +455,41 @@ The following screenshot shows the sample Android application used for local aut
 
 ## Project Roadmap
 
-The framework will be extended with the following capabilities:
+### Completed
 
-- [x] Java and Maven project setup
-- [x] Appium driver initialization
-- [x] TestNG integration
-- [x] Page Object Model
-- [x] Local Android device execution
-- [x] Automatic screenshot capture
-- [x] Allure reporting
-- [x] Controlled real-device application crash validation
-- [x] BrowserStack cloud device execution
-- [x] BrowserStack remote screenshot capture and Allure integration
-- [ ] Parallel execution across multiple devices
-- [ ] Multi-device and Android OS version matrix
-- [ ] Mobile permission handling scenarios
-- [ ] Keyboard and orientation testing
-- [ ] Network condition testing
-- [x] Android Logcat collection on test failure
-- [x] Application-specific fatal exception detection
-- [x] Crash report generation and Allure attachment
-- [x] Application-specific Android ANR detection
-- [x] ANR report generation and Allure attachment
-- [ ] Native crash detection
-- [ ] Real-device ANR injection and validation
-- [ ] Advanced failure classification and diagnostics
-- [ ] GitHub Actions CI/CD integration
+- [x] Java 21 and Maven project setup.
+- [x] Appium 3 and UiAutomator2 integration.
+- [x] TestNG integration and test lifecycle management.
+- [x] Page Object Model implementation.
+- [x] ThreadLocal-based Appium driver management.
+- [x] Local Android device execution.
+- [x] Device configuration validation and connected-device filtering.
+- [x] Device-specific execution configuration.
+- [x] Automatic screenshot capture and Allure attachment.
+- [x] Allure reporting with device information.
+- [x] Android Logcat collection on test failure.
+- [x] Device-specific Logcat filenames.
+- [x] Application-specific fatal exception detection.
+- [x] Crash report generation and Allure attachment.
+- [x] Controlled real-device application crash validation.
+- [x] Synthetic application ANR detection and report generation.
+- [x] BrowserStack cloud device execution.
+- [x] BrowserStack remote screenshot capture and Allure integration.
 
-## Future Enhancements
+### Planned
 
-Parallel multi-device execution, real-device ANR validation, native crash detection, and advanced failure classification remain planned enhancements.
+- [ ] Verified parallel execution across multiple physical devices.
+- [ ] Multi-device and Android OS version execution matrix.
+- [ ] Mobile permission handling scenarios.
+- [ ] Keyboard and orientation testing.
+- [ ] Network condition testing.
+- [ ] Native crash detection.
+- [ ] Real-device ANR injection and validation.
+- [ ] Advanced failure classification and diagnostics.
+- [ ] GitHub Actions CI/CD integration.
+
+---
+
 ## Author
 
 **Nitish Bharadwaj R.**
