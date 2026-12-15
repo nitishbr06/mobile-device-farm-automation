@@ -17,7 +17,9 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 - Application-specific ANR detection: Implemented and validated using synthetic Logcat data.
 - Crash and ANR report generation with Allure attachments: Verified using synthetic data; real-device crash report attachment also verified.
 - Allure reporting: Generated and verified.
-- BrowserStack cloud execution: Planned.
+- BrowserStack cloud execution: Implemented and verified on Google Pixel 8, Android 14.0.
+- BrowserStack screenshot capture and device information in Allure: Verified.
+- BrowserStack test execution through a dedicated TestNG suite: Verified.
 - Parallel multi-device execution: Planned and not yet verified.
 - CI/CD integration: Planned.
 
@@ -39,7 +41,9 @@ The framework is designed to support reliable mobile test execution, reusable Pa
 - Separate crash and ANR report generation.
 - Allure reporting with screenshots, device information, Logcat, crash reports, and ANR reports.
 - Local Android device execution.
-- BrowserStack cloud execution architecture planned.
+- BrowserStack cloud execution using configurable device and OS capabilities.
+- Separate TestNG suites for local and BrowserStack execution.
+- Cloud device screenshots and execution metadata attached to Allure reports.
 - Real-device Android application crash detection and diagnostic report generation.
 
 
@@ -147,6 +151,7 @@ mobile-device-farm-automation/
 - **LogcatUtils:** Captures Android Logcat, detects application-specific fatal exceptions and ANR events, and generates separate diagnostic reports.
 - **TestListener:** Handles test lifecycle events and attaches screenshots, Logcat, device information, crash reports, and ANR reports to Allure.
 - **TestNG:** Controls test suite execution.
+- **BrowserStack Integration:** Creates remote Android sessions using BrowserStack App Automate and configurable cloud device capabilities.
 - **Maven:** Manages dependencies and test execution.
 
 
@@ -162,6 +167,11 @@ Ensure the following tools are installed:
 - Android SDK and ADB
 - Android device with USB debugging enabled
 - Allure CLI (for generating and viewing reports)
+
+For BrowserStack cloud execution:
+- BrowserStack account with App Automate access.
+- BrowserStack username and access key.
+- Uploaded Android APK and BrowserStack app ID.
 
 ## Local Android Setup
 
@@ -221,6 +231,58 @@ mvn clean test
 
 Maven Surefire executes the TestNG suite defined in `testng.xml`.
 
+## BrowserStack Cloud Execution
+
+The framework supports remote Android application testing using BrowserStack App Automate.
+
+### 1. Configure BrowserStack Credentials
+
+Set the BrowserStack credentials as environment variables:
+
+```bash
+export BROWSERSTACK_USERNAME="your_username"
+export BROWSERSTACK_ACCESS_KEY="your_access_key"
+```
+
+### 2. Upload the Android APK
+
+Upload the Android application APK through the BrowserStack App Automate upload API.
+
+After a successful upload, BrowserStack returns an application ID.
+
+Set the application ID:
+
+```bash
+export BROWSERSTACK_APP_ID="bs://your_app_id"
+```
+
+### 3. Configure Cloud Device
+
+Configure the execution mode and target cloud device:
+
+```bash
+export EXECUTION_MODE=browserstack
+export BS_DEVICE_NAME="Google Pixel 8"
+export BS_OS_VERSION="14.0"
+```
+
+### 4. Execute BrowserStack Tests
+
+Run the dedicated BrowserStack TestNG suite:
+
+```bash
+mvn -Dsurefire.suiteXmlFiles=testng-browserstack.xml \
+-Dexecution.mode=browserstack clean test
+```
+
+The dedicated suite executes the `HomePageTest` scenarios on the configured BrowserStack device.
+
+### 5. View Execution Results
+
+BrowserStack provides remote session information and execution evidence through its App Automate dashboard.
+
+Allure results include screenshots and available device information from the cloud execution.
+
 ## Allure Reporting
 
 The framework generates Allure results during test execution.
@@ -249,6 +311,8 @@ The Allure report provides detailed test execution results and diagnostic attach
 - Separate application ANR reports when matching ActivityManager ANR events are detected.
 - Synthetic crash and ANR detection test results.
 - Crash and ANR report attachments in Allure.
+- BrowserStack cloud device name, platform, Android version, and session information where available.
+- Screenshots captured from remote BrowserStack devices and attached to Allure reports.
 
 The crash-detection tests are included in the main TestNG suite, making them part of regular Maven test execution.
 
@@ -266,6 +330,19 @@ The crash-detection tests are included in the main TestNG suite, making them par
 | Java | 21 |
 | Test Framework | TestNG |
 
+### Verified BrowserStack Cloud Execution Environment
+
+| Component | Verified Configuration |
+|---|---|
+| Cloud Platform | BrowserStack App Automate |
+| Device | Google Pixel 8 |
+| Operating System | Android 14.0 |
+| Automation Driver | UiAutomator2 |
+| Test Framework | TestNG |
+| Execution Mode | BrowserStack Remote |
+| Test Class | HomePageTest |
+| Test Scenarios | 2 |
+| Test Result | 2 Passed, 0 Failed |
 
 ### Current Automated Test Coverage
 
@@ -320,10 +397,27 @@ The latest full TestNG execution successfully verified:
 - Real-device crash report generation and Allure attachment.
 - Device information and diagnostic attachments in Allure.
 
+### BrowserStack Execution Evidence
+
+The BrowserStack cloud execution successfully verified:
+
+- Remote Appium session creation and teardown.
+- Android application installation and launch using the uploaded APK.
+- Home page and Hello World text verification.
+- Toolbar visibility verification.
+- Floating Action Button interaction.
+- Exact snackbar message validation.
+- Screenshot capture from the remote device.
+- Device information attached to Allure.
+- Successful execution of both HomePageTest scenarios.
+
+**BrowserStack execution baseline:** 2 tests passed, 0 failures, 0 errors, and 0 skipped.
+
+**Verified environment:** Google Pixel 8, Android 14.0.
+
 **Latest execution baseline:** 11 tests passed, 0 failures, 0 errors, and 0 skipped.**Verified environment:** One physical Samsung Galaxy A06 (SM-A066B), Android 16.
 
-BrowserStack cloud execution, actual parallel multi-device execution, and real-device ANR validation remain future validation goals.
-
+Parallel multi-device execution and real-device ANR validation remain future validation goals. BrowserStack cloud execution has been successfully implemented and verified.
 ## Application Screenshot
 
 The following screenshot shows the sample Android application used for local automation validation.
@@ -342,7 +436,8 @@ The framework will be extended with the following capabilities:
 - [x] Automatic screenshot capture
 - [x] Allure reporting
 - [x] Controlled real-device application crash validation
-- [ ] BrowserStack cloud device execution
+- [x] BrowserStack cloud device execution
+- [x] BrowserStack remote screenshot capture and Allure integration
 - [ ] Parallel execution across multiple devices
 - [ ] Multi-device and Android OS version matrix
 - [ ] Mobile permission handling scenarios
@@ -360,7 +455,7 @@ The framework will be extended with the following capabilities:
 
 ## Future Enhancements
 
-BrowserStack cloud execution, parallel multi-device execution, and real-device ANR validation remain future validation goals.
+Parallel multi-device execution, real-device ANR validation, native crash detection, and advanced failure classification remain planned enhancements.
 ## Author
 
 **Nitish Bharadwaj R.**

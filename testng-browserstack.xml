@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="BrowserStack Mobile Test Suite" verbose="1">
+
+<listeners>
+    <listener class-name="com.mobilefarm.listeners.TestListener"/>
+</listeners>
+
+<test name="BrowserStack Android Tests">
+    <classes>
+        <class name="com.mobilefarm.tests.HomePageTest"/>
+    </classes>
+</test>
+
+</suite>
