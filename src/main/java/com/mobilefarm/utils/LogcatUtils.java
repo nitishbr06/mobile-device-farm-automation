@@ -46,7 +46,11 @@ public final class LogcatUtils {
             Files.createDirectories(logDirectory);
 
             String timestamp = LocalDateTime.now().format(
-                    DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
+                    DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS")
+            );
+
+            String safeUdid = udid.replaceAll(
+                    "[^a-zA-Z0-9_-]", "_"
             );
 
             String safeTestName = testName.replaceAll(
@@ -54,7 +58,7 @@ public final class LogcatUtils {
             );
 
             Path logFile = logDirectory.resolve(
-                    safeTestName + "_" + timestamp + ".txt"
+                    safeTestName + "_" + safeUdid + "_" + timestamp + ".txt"
             );
 
             Process process = new ProcessBuilder(
