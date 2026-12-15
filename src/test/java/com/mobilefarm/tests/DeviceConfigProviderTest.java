@@ -83,4 +83,56 @@ public class DeviceConfigProviderTest {
                         + " | System Port: " + device.getSystemPort()
         );
     }
+    @Test(description = "Verify duplicate device UDIDs are rejected")
+    public void verifyDuplicateDeviceUdidsAreRejected() {
+
+        DeviceConfig device1 = new DeviceConfig(
+                "Samsung Galaxy A06",
+                "DEVICE_001",
+                "16",
+                "http://127.0.0.1:4723",
+                8200
+        );
+
+        DeviceConfig device2 = new DeviceConfig(
+                "Google Pixel 8",
+                "DEVICE_001",
+                "14",
+                "http://127.0.0.1:4723",
+                8201
+        );
+
+        Assert.assertThrows(
+                IllegalArgumentException.class,
+                () -> DeviceConfigProvider.validateUniqueConfigurations(
+                        List.of(device1, device2)
+                )
+        );
+    }
+    @Test(description = "Verify duplicate system ports are rejected")
+    public void verifyDuplicateSystemPortsAreRejected() {
+
+        DeviceConfig device1 = new DeviceConfig(
+                "Samsung Galaxy A06",
+                "DEVICE_001",
+                "16",
+                "http://127.0.0.1:4723",
+                8200
+        );
+
+        DeviceConfig device2 = new DeviceConfig(
+                "Google Pixel 8",
+                "DEVICE_002",
+                "14",
+                "http://127.0.0.1:4723",
+                8200
+        );
+
+        Assert.assertThrows(
+                IllegalArgumentException.class,
+                () -> DeviceConfigProvider.validateUniqueConfigurations(
+                        List.of(device1, device2)
+                )
+        );
+    }
 }

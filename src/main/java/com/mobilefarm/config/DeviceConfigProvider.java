@@ -2,7 +2,9 @@
 package com.mobilefarm.config;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class DeviceConfigProvider {
 
@@ -13,23 +15,19 @@ public final class DeviceConfigProvider {
     public static DeviceConfig getLocalDeviceConfig() {
 
         String deviceName = getEnvironmentVariable(
-                "ANDROID_DEVICE_NAME",
-                "Android Device"
+                "ANDROID_DEVICE_NAME", "Android Device"
         );
 
         String udid = getEnvironmentVariable(
-                "ANDROID_UDID",
-                null
+                "ANDROID_UDID", null
         );
 
         String platformVersion = getEnvironmentVariable(
-                "ANDROID_PLATFORM_VERSION",
-                ""
+                "ANDROID_PLATFORM_VERSION", ""
         );
 
         String appiumServerUrl = getEnvironmentVariable(
-                "APPIUM_SERVER_URL",
-                "http://127.0.0.1:4723"
+                "APPIUM_SERVER_URL", "http://127.0.0.1:4723"
         );
 
         int systemPort = parseSystemPort(
@@ -48,18 +46,15 @@ public final class DeviceConfigProvider {
     public static List<DeviceConfig> getLocalDeviceConfigs() {
 
         String[] deviceNames = getEnvironmentVariable(
-                "ANDROID_DEVICE_NAMES",
-                null
+                "ANDROID_DEVICE_NAMES", null
         ).split(",");
 
         String[] udids = getEnvironmentVariable(
-                "ANDROID_UDIDS",
-                null
+                "ANDROID_UDIDS", null
         ).split(",");
 
         String[] systemPorts = getEnvironmentVariable(
-                "ANDROID_SYSTEM_PORTS",
-                null
+                "ANDROID_SYSTEM_PORTS", null
         ).split(",");
 
         if (deviceNames.length != udids.length
@@ -71,31 +66,58 @@ public final class DeviceConfigProvider {
         }
 
         String platformVersion = getEnvironmentVariable(
-                "ANDROID_PLATFORM_VERSION",
-                ""
+                "ANDROID_PLATFORM_VERSION", ""
         );
 
         String appiumServerUrl = getEnvironmentVariable(
-                "APPIUM_SERVER_URL",
-                "http://127.0.0.1:4723"
+                "APPIUM_SERVER_URL", "http://127.0.0.1:4723"
         );
 
         List<DeviceConfig> devices = new ArrayList<>();
 
+
+
         for (int i = 0; i < deviceNames.length; i++) {
 
-            DeviceConfig device = new DeviceConfig(
-                    deviceNames[i].trim(),
-                    udids[i].trim(),
+            String deviceName = deviceNames[i].trim();
+            String udid = udids[i].trim();
+            int systemPort = parseSystemPort(systemPorts[i].trim());
+
+
+
+            devices.add(new DeviceConfig(
+                    deviceName,
+                    udid,
                     platformVersion,
                     appiumServerUrl,
-                    parseSystemPort(systemPorts[i].trim())
-            );
-
-            devices.add(device);
+                    systemPort
+            ));
         }
+        validateUniqueConfigurations(devices);
 
         return devices;
+    }
+    public static void validateUniqueConfigurations(List<DeviceConfig> devices) {
+
+        Set<String> uniqueUdids = new HashSet<>();
+        Set<Integer> uniqueSystemPorts = new HashSet<>();
+
+        for (DeviceConfig device : devices) {
+
+            if (!uniqueUdids.add(device.getUdid())) {
+                throw new IllegalArgumentException(
+                        "Duplicate Android device UDID found: "
+                                + device.getUdid()
+                );
+            }
+
+            if (!uniqueSystemPorts.add(device.getSystemPort())) {
+                throw new IllegalArgumentException(
+                        "Duplicate UiAutomator2 system port found: "
+                                + device.getSystemPort()
+                );
+            }
+        }
     }
 
     private static int parseSystemPort(String value) {
@@ -132,4 +154,5 @@ public final class DeviceConfigProvider {
 
         return value.trim();
     }
+
 }
