@@ -1,0 +1,81 @@
+
+name: Mobile Device Farm CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browserstack-tests:
+    name: Android Tests on BrowserStack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      EXECUTION_MODE: browserstack
+      BS_DEVICE_NAME: Google Pixel 8
+      BS_OS_VERSION: "14.0"
+
+      ANDROID_DEVICE_NAMES: CI-NO-LOCAL-DEVICE
+      ANDROID_UDIDS: ci-no-local-device
+      ANDROID_SYSTEM_PORTS: "8200"
+      ANDROID_PLATFORM_VERSION: "16"
+
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+      BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Verify Tool Versions
+        run: |
+          java -version
+          mvn -version
+          python3 --version
+
+      - name: Validate BrowserStack Configuration
+        run: |
+          test -n "$BROWSERSTACK_USERNAME" || exit 1
+          test -n "$BROWSERSTACK_ACCESS_KEY" || exit 1
+          test -n "$BROWSERSTACK_APP_ID" || exit 1
+          echo "BrowserStack configuration is available."
+
+      - name: Run Mobile Automation Tests
+        run: mvn -B clean verify
+
+      - name: Upload Test Reports and Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-device-farm-test-results
+          path: |
+            target/surefire-reports/
+            target/allure-results/
+            reports/
+            logs/
+            log/
+            screenshots/
+          if-no-files-found: warn
+          retention-days: 14
