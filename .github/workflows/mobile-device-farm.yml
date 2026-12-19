@@ -12,12 +12,22 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mobile-device-farm-ci
+  cancel-in-progress: false
 
 jobs:
   browserstack-tests:
     name: Android Tests on BrowserStack
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     env:
       EXECUTION_MODE: browserstack
@@ -49,6 +59,16 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Allure Commandline
+        run: |
+          npm install --global allure-commandline
+          allure --version
+
       - name: Verify Tool Versions
         run: |
           java -version
@@ -65,6 +85,26 @@ jobs:
       - name: Run Mobile Automation Tests
         run: mvn -B clean verify
 
+      - name: Generate Allure HTML Report
+        if: always()
+        run: |
+          if [ -d target/allure-results ] && \
+             find target/allure-results -type f -name '*-result.json' -print -quit | grep -q .; then
+            allure generate target/allure-results --clean -o reports/allure-report
+          else
+            mkdir -p reports/allure-report
+            cat > reports/allure-report/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head><title>Mobile Device Farm - Allure Report</title></head>
+          <body>
+            <h1>Allure report unavailable</h1>
+            <p>No Allure test result files were generated in this workflow run.</p>
+          </body>
+          </html>
+          EOF
+          fi
+
       - name: Upload Test Reports and Evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,3 +119,18 @@ jobs:
             screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Configure GitHub Pages
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Allure Report to GitHub Pages
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: reports/allure-report/
+
+      - name: Deploy Allure Report
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: deployment
+        uses: actions/deploy-pages@v4
