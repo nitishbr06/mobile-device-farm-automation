@@ -134,3 +134,10 @@ jobs:
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Publish Allure Report URL
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "## Allure Test Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Open Allure Report](https://nitishbr06.github.io/mobile-device-farm-automation/)" >> "$GITHUB_STEP_SUMMARY"
