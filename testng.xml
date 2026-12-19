@@ -3,7 +3,7 @@
 
 <suite name="Mobile Device Farm Test Suite"
        verbose="1"
-       data-provider-thread-count="1">
+       data-provider-thread-count="3">
     <listeners>
         <listener class-name="com.mobilefarm.listeners.TestListener"/>
     </listeners>

@@ -1,16 +1,23 @@
 
 package com.mobilefarm.tests;
 
+import com.mobilefarm.config.ExecutionTarget;
 import com.mobilefarm.pages.HomePage;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 public class HomePageTest extends BaseTest {
 
-    @Test(description = "Verify the sample app launches and displays Hello World")
-    public void verifyHomePageIsDisplayed() {
+    @Test(
+            dataProvider = "executionTargets",
+            dataProviderClass = DeviceDataProvider.class,
+            description = "Verify the sample app launches and displays Hello World"
+    )
+    public void verifyHomePageIsDisplayed(ExecutionTarget target) {
 
         HomePage homePage = new HomePage(driver.get());
+
         Assert.assertTrue(
                 homePage.isHelloWorldDisplayed(),
                 "Hello World text should be displayed"
@@ -28,10 +35,15 @@ public class HomePageTest extends BaseTest {
         );
     }
 
-    @Test(description = "Verify FAB click displays the expected snackbar")
-    public void verifyFloatingActionButtonDisplaysSnackbar() {
+    @Test(
+            dataProvider = "executionTargets",
+            dataProviderClass = DeviceDataProvider.class,
+            description = "Verify FAB click displays the expected snackbar"
+    )
+    public void verifyFloatingActionButtonDisplaysSnackbar(ExecutionTarget target) {
 
         HomePage homePage = new HomePage(driver.get());
+
         Assert.assertTrue(
                 homePage.isHelloWorldDisplayed(),
                 "Home page should be displayed before clicking FAB"
