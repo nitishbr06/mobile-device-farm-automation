@@ -75,15 +75,11 @@ public final class DeviceConfigProvider {
 
         List<DeviceConfig> devices = new ArrayList<>();
 
-
-
         for (int i = 0; i < deviceNames.length; i++) {
 
             String deviceName = deviceNames[i].trim();
             String udid = udids[i].trim();
             int systemPort = parseSystemPort(systemPorts[i].trim());
-
-
 
             devices.add(new DeviceConfig(
                     deviceName,
@@ -97,8 +93,57 @@ public final class DeviceConfigProvider {
 
         return devices;
     }
+    public static List<ExecutionTarget> getExecutionTargets() {
+
+        List<ExecutionTarget> targets = new ArrayList<>();
+
+        // Add configured local Android devices.
+        for (DeviceConfig device : getLocalDeviceConfigs()) {
+            targets.add(ExecutionTarget.local(device));
+        }
+
+        // Add BrowserStack target when credentials and app ID are configured.
+        String username = System.getenv("BROWSERSTACK_USERNAME");
+        String accessKey = System.getenv("BROWSERSTACK_ACCESS_KEY");
+        String appId = System.getenv("BROWSERSTACK_APP_ID");
+
+        if (isConfigured(username)
+                && isConfigured(accessKey)
+                && isConfigured(appId)) {
+
+            String deviceName = getEnvironmentVariable(
+                    "BS_DEVICE_NAME", "Google Pixel 8"
+            );
+
+            String platformVersion = getEnvironmentVariable(
+                    "BS_OS_VERSION", "14.0"
+            );
+
+            targets.add(ExecutionTarget.browserStack(
+                    deviceName, platformVersion
+            ));
+
+            System.out.println("BrowserStack target added: " + deviceName);
+        } else {
+            System.out.println(
+                    "BrowserStack execution skipped: credentials or app ID not configured."
+            );
+        }
+
+        return targets;
+    }
+
+    private static boolean isConfigured(String value) {
+        return value != null && !value.isBlank();
+    }
+
     public static void validateUniqueConfigurations(List<DeviceConfig> devices) {
 
+        if (devices == null || devices.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one local device configuration is required."
+            );
+        }
         Set<String> uniqueUdids = new HashSet<>();
         Set<Integer> uniqueSystemPorts = new HashSet<>();
 
@@ -119,7 +164,6 @@ public final class DeviceConfigProvider {
             }
         }
     }
-
     private static int parseSystemPort(String value) {
 
         try {
@@ -132,7 +176,6 @@ public final class DeviceConfigProvider {
             );
         }
     }
-
     private static String getEnvironmentVariable(
             String variableName,
             String defaultValue

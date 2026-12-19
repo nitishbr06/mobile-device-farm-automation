@@ -12,6 +12,7 @@ import java.util.Map;
 
 import com.mobilefarm.config.DeviceConfig;
 import com.mobilefarm.config.DeviceConfigProvider;
+import com.mobilefarm.config.ExecutionTarget;
 
 public final class DriverFactory {
 
@@ -65,14 +66,52 @@ public final class DriverFactory {
 
         initializeLocalDriver(deviceConfig);
     }
+    public static void initializeDriver(ExecutionTarget target) {
 
+        if (target == null) {
+            throw new IllegalArgumentException(
+                    "Execution target cannot be null."
+            );
+        }
+
+        if (DRIVER.get() != null) {
+            throw new IllegalStateException(
+                    "Driver already initialized for this thread."
+            );
+        }
+
+        if (target.isLocal()) {
+
+            initializeLocalDriver(target.getDeviceConfig());
+
+        } else if (target.isBrowserStack()) {
+
+            initializeBrowserStackDriver(
+                    target.getDeviceName(),
+                    target.getPlatformVersion()
+            );
+
+        } else {
+
+            throw new IllegalArgumentException(
+                    "Unsupported execution target: " + target.getType()
+            );
+        }
+    }
 
     private static void initializeLocalDriver() {
 
-        DeviceConfig deviceConfig =
-                DeviceConfigProvider.getLocalDeviceConfig();
+        java.util.List<DeviceConfig> devices =
+                DeviceConfigProvider.getLocalDeviceConfigs();
 
-        initializeLocalDriver(deviceConfig);
+        if (devices == null || devices.isEmpty()) {
+            throw new IllegalStateException(
+                    "No local Android device configurations found."
+            );
+        }
+
+        // Use the first configured local device for standard local tests.
+        initializeLocalDriver(devices.get(0));
     }
 
     public static void initializeLocalDriver(DeviceConfig deviceConfig) {
@@ -173,7 +212,10 @@ public final class DriverFactory {
     }
 
 
-    private static void initializeBrowserStackDriver() {
+    private static void initializeBrowserStackDriver(
+            String deviceName,
+            String osVersion
+    ) {
 
         String username = requireEnvironmentVariable(
                 "BROWSERSTACK_USERNAME"
@@ -185,16 +227,6 @@ public final class DriverFactory {
 
         String appId = requireEnvironmentVariable(
                 "BROWSERSTACK_APP_ID"
-        );
-
-        String deviceName = System.getenv().getOrDefault(
-                "BS_DEVICE_NAME",
-                "Google Pixel 8"
-        );
-
-        String osVersion = System.getenv().getOrDefault(
-                "BS_OS_VERSION",
-                "14.0"
         );
 
         UiAutomator2Options options = new UiAutomator2Options();
@@ -224,23 +256,41 @@ public final class DriverFactory {
                 browserStackOptions
         );
 
+
         try {
             URL hubUrl = new URL(
                     "https://" + username + ":" + accessKey
                             + "@hub-cloud.browserstack.com/wd/hub"
             );
 
-            DRIVER.set(new AndroidDriver(hubUrl, options));
+            AndroidDriver androidDriver = new AndroidDriver(hubUrl, options);
+            DRIVER.set(androidDriver);
 
             System.out.println(
                     "BrowserStack Android session started successfully."
             );
 
-        } catch (MalformedURLException e) {
+        } catch (Exception e) {
+            DRIVER.remove();
+
             throw new RuntimeException(
-                    "Invalid BrowserStack hub URL.", e
+                    "Failed to initialize BrowserStack session on: " + deviceName,
+                    e
             );
         }
+
+    }
+    private static void initializeBrowserStackDriver() {
+
+        String deviceName = System.getenv().getOrDefault(
+                "BS_DEVICE_NAME", "Google Pixel 8"
+        );
+
+        String osVersion = System.getenv().getOrDefault(
+                "BS_OS_VERSION", "14.0"
+        );
+
+        initializeBrowserStackDriver(deviceName, osVersion);
     }
 
     private static String requireEnvironmentVariable(String name) {

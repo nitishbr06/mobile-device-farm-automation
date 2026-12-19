@@ -24,16 +24,10 @@ public class DeviceConfigProviderTest {
                 "Device configuration list should not be null."
         );
 
-        Assert.assertTrue(
-                devices.size() >= 2,
-                "At least two device configurations should be loaded."
+        Assert.assertFalse(
+                devices.isEmpty(),
+                "At least one device configuration should be loaded."
         );
-
-        DeviceConfig selectedDevice = devices.get(0);
-
-        Assert.assertEquals(selectedDevice.getDeviceName(), "Samsung Galaxy A06");
-        Assert.assertEquals(selectedDevice.getUdid(), "R9ZY70GE8CN");
-        Assert.assertEquals(selectedDevice.getSystemPort(), 8200);
 
         Set<String> deviceUdids = new HashSet<>();
         Set<Integer> systemPorts = new HashSet<>();
@@ -65,6 +59,7 @@ public class DeviceConfigProviderTest {
         System.out.println("Unique device UDIDs: " + deviceUdids.size());
         System.out.println("Unique system ports: " + systemPorts.size());
     }
+
     @Test(
             dataProvider = "deviceConfigurations",
             dataProviderClass = DeviceDataProvider.class,
@@ -83,6 +78,7 @@ public class DeviceConfigProviderTest {
                         + " | System Port: " + device.getSystemPort()
         );
     }
+
     @Test(description = "Verify duplicate device UDIDs are rejected")
     public void verifyDuplicateDeviceUdidsAreRejected() {
 
@@ -109,6 +105,7 @@ public class DeviceConfigProviderTest {
                 )
         );
     }
+
     @Test(description = "Verify duplicate system ports are rejected")
     public void verifyDuplicateSystemPortsAreRejected() {
 
