@@ -93,6 +93,7 @@ public final class DeviceConfigProvider {
 
         return devices;
     }
+
     public static List<ExecutionTarget> getExecutionTargets() {
 
         List<ExecutionTarget> targets = new ArrayList<>();
@@ -102,7 +103,7 @@ public final class DeviceConfigProvider {
             targets.add(ExecutionTarget.local(device));
         }
 
-        // Add BrowserStack target when credentials and app ID are configured.
+        // Add BrowserStack targets when credentials and app ID are configured.
         String username = System.getenv("BROWSERSTACK_USERNAME");
         String accessKey = System.getenv("BROWSERSTACK_ACCESS_KEY");
         String appId = System.getenv("BROWSERSTACK_APP_ID");
@@ -111,19 +112,44 @@ public final class DeviceConfigProvider {
                 && isConfigured(accessKey)
                 && isConfigured(appId)) {
 
-            String deviceName = getEnvironmentVariable(
-                    "BS_DEVICE_NAME", "Google Pixel 8"
-            );
+            String[] deviceNames = getEnvironmentVariable(
+                    "BS_DEVICE_NAMES",
+                    getEnvironmentVariable("BS_DEVICE_NAME", "Google Pixel 8")
+            ).split(",");
 
-            String platformVersion = getEnvironmentVariable(
-                    "BS_OS_VERSION", "14.0"
-            );
+            String[] platformVersions = getEnvironmentVariable(
+                    "BS_OS_VERSIONS",
+                    getEnvironmentVariable("BS_OS_VERSION", "14.0")
+            ).split(",");
 
-            targets.add(ExecutionTarget.browserStack(
-                    deviceName, platformVersion
-            ));
+            if (deviceNames.length != platformVersions.length) {
+                throw new IllegalArgumentException(
+                        "BrowserStack device names and OS versions must have matching counts."
+                );
+            }
 
-            System.out.println("BrowserStack target added: " + deviceName);
+            for (int i = 0; i < deviceNames.length; i++) {
+
+                String deviceName = deviceNames[i].trim();
+                String platformVersion = platformVersions[i].trim();
+
+                if (!isConfigured(deviceName)
+                        || !isConfigured(platformVersion)) {
+                    throw new IllegalArgumentException(
+                            "BrowserStack device names and OS versions cannot be empty."
+                    );
+                }
+
+                targets.add(ExecutionTarget.browserStack(
+                        deviceName, platformVersion
+                ));
+
+                System.out.println(
+                        "BrowserStack target added: "
+                                + deviceName + " / Android " + platformVersion
+                );
+            }
+
         } else {
             System.out.println(
                     "BrowserStack execution skipped: credentials or app ID not configured."

@@ -31,8 +31,8 @@ jobs:
 
     env:
       EXECUTION_MODE: browserstack
-      BS_DEVICE_NAME: Google Pixel 8
-      BS_OS_VERSION: "14.0"
+      BS_DEVICE_NAMES: "Google Pixel 8,Google Pixel 7,Samsung Galaxy S23"
+      BS_OS_VERSIONS: "14.0,13.0,13.0"
 
       ANDROID_DEVICE_NAMES: CI-NO-LOCAL-DEVICE
       ANDROID_UDIDS: ci-no-local-device
