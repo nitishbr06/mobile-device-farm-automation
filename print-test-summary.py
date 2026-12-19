@@ -28,6 +28,14 @@ device_details = {
     "Google Pixel 8": {
         "model": "Google Pixel 8",
         "android": "14.0"
+    },
+    "Google Pixel 7": {
+        "model": "Google Pixel 7",
+        "android": "13.0"
+    },
+    "Samsung Galaxy S23": {
+        "model": "Samsung Galaxy S23",
+        "android": "13.0"
     }
 }
 
