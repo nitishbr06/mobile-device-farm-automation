@@ -156,7 +156,46 @@ public final class DeviceConfigProvider {
             );
         }
 
+        validateUniqueExecutionTargets(targets);
+
         return targets;
+    }
+
+    public static void validateUniqueExecutionTargets(
+            List<ExecutionTarget> targets
+    ) {
+
+        if (targets == null || targets.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one execution target is required."
+            );
+        }
+
+        Set<String> uniqueTargets = new HashSet<>();
+
+        for (ExecutionTarget target : targets) {
+
+            if (target == null) {
+                throw new IllegalArgumentException(
+                        "Execution target cannot be null."
+                );
+            }
+
+            if (target.isBrowserStack()) {
+
+                String key = target.getDeviceName().trim().toLowerCase()
+                        + "|" + target.getPlatformVersion().trim();
+
+                if (!uniqueTargets.add(key)) {
+                    throw new IllegalArgumentException(
+                            "Duplicate BrowserStack device/OS combination: "
+                                    + target.getDeviceName()
+                                    + " / Android "
+                                    + target.getPlatformVersion()
+                    );
+                }
+            }
+        }
     }
 
     private static boolean isConfigured(String value) {

@@ -3,6 +3,7 @@ package com.mobilefarm.tests;
 
 import com.mobilefarm.config.DeviceConfig;
 import com.mobilefarm.config.DeviceConfigProvider;
+import com.mobilefarm.config.ExecutionTarget;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -130,6 +131,34 @@ public class DeviceConfigProviderTest {
                 () -> DeviceConfigProvider.validateUniqueConfigurations(
                         List.of(device1, device2)
                 )
+        );
+    }
+
+    @Test(description = "Verify unique BrowserStack device and OS combinations")
+    public void verifyUniqueBrowserStackExecutionTargets() {
+
+        List<ExecutionTarget> targets = List.of(
+                ExecutionTarget.browserStack("Google Pixel 8", "14.0"),
+                ExecutionTarget.browserStack("Google Pixel 7", "13.0"),
+                ExecutionTarget.browserStack("Samsung Galaxy S23", "13.0")
+        );
+
+        DeviceConfigProvider.validateUniqueExecutionTargets(targets);
+
+        Assert.assertEquals(targets.size(), 3);
+    }
+
+    @Test(description = "Verify duplicate BrowserStack device and OS combinations are rejected")
+    public void verifyDuplicateBrowserStackExecutionTargetsAreRejected() {
+
+        List<ExecutionTarget> targets = List.of(
+                ExecutionTarget.browserStack("Google Pixel 8", "14.0"),
+                ExecutionTarget.browserStack("Google Pixel 8", "14.0")
+        );
+
+        Assert.assertThrows(
+                IllegalArgumentException.class,
+                () -> DeviceConfigProvider.validateUniqueExecutionTargets(targets)
         );
     }
 }

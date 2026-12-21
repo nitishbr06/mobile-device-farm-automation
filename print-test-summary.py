@@ -36,6 +36,10 @@ device_details = {
     "Samsung Galaxy S23": {
         "model": "Samsung Galaxy S23",
         "android": "13.0"
+    },
+    "Google Pixel 9": {
+        "model": "Google Pixel 9",
+        "android": "15.0"
     }
 }
 
