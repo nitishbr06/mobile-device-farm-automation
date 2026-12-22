@@ -19,6 +19,13 @@ public final class DriverFactory {
     private static final ThreadLocal<AppiumDriver> DRIVER =
             new ThreadLocal<>();
 
+    private static final String APP_PROFILE = System.getenv()
+            .getOrDefault("APP_PROFILE", "sample");
+
+    private static boolean isPermissionProfile() {
+        return "permissions".equalsIgnoreCase(APP_PROFILE);
+    }
+
     private DriverFactory() {
         // Prevent object creation
     }
@@ -128,8 +135,12 @@ public final class DriverFactory {
             );
         }
 
-        String appPath = System.getenv("APP_PATH");
-
+        String appPath = isPermissionProfile()
+                ? java.nio.file.Paths.get("apps/permission-test-app-debug.apk")
+                .toAbsolutePath()
+                .normalize()
+                .toString()
+                : System.getenv("APP_PATH");
         if (appPath == null || appPath.isBlank()) {
             throw new IllegalStateException(
                     "APP_PATH environment variable is required."
@@ -148,22 +159,27 @@ public final class DriverFactory {
             options.setPlatformVersion(deviceConfig.getPlatformVersion());
         }
 
-        options.setAppPackage(
-                "com.browserstack.browserstack_android_sample_app"
-        );
+        String appPackage = isPermissionProfile()
+                ? "com.mobilefarm.permissiontest"
+                : "com.browserstack.browserstack_android_sample_app";
 
-        options.setAppActivity(
-                "com.browserstack.browserstack_android_sample_app.MainActivity"
-        );
+        String appActivity = isPermissionProfile()
+                ? "com.mobilefarm.permissiontest.MainActivity"
+                : "com.browserstack.browserstack_android_sample_app.MainActivity";
+
+        options.setAppPackage(appPackage);
+        options.setAppActivity(appActivity);
 
         options.setCapability(
                 "appium:appWaitActivity",
-                "com.browserstack.browserstack_android_sample_app.MainActivity"
+                appActivity
         );
 
         options.setCapability("appium:appWaitDuration", 60000);
-        options.setCapability("appium:autoGrantPermissions", true);
-        options.setCapability("appium:noReset", false);
+        options.setCapability(
+                "appium:autoGrantPermissions",
+                !isPermissionProfile()
+        );        options.setCapability("appium:noReset", false);
         options.setCapability("appium:appWaitForLaunch", true);
 
         options.setCapability(

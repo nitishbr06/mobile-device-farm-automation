@@ -25,3 +25,8 @@ videos/*
 
 # Local environment
 .env
+
+# Android / Gradle
+**/.gradle/
+**/build/
+**/local.properties
