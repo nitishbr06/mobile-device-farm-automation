@@ -1,47 +1,75 @@
 # Mobile Device Farm Automation Framework
 
-A Java-based mobile test automation framework built with **Appium 3, Java 21, TestNG, Maven, and BrowserStack** to validate Android applications across local physical devices and cloud-based Android infrastructure.
+A Java-based Android mobile automation framework built with **Java 21, Appium 3, TestNG, Maven, and BrowserStack**. It supports automated testing across local physical Android devices and cloud-based device infrastructure.
 
-The framework provides configurable device management, parallel multi-device execution, reusable Page Object Model architecture, local and remote Appium sessions, automated screenshots, Allure reporting, and Android crash and ANR diagnostics.
+The framework provides configurable device management, parallel multi-device execution, reusable Page Object Model architecture, runtime permission testing, keyboard interaction testing, automated screenshots, Allure reporting, and Android crash/ANR diagnostics.
 
-It supports multiple execution targets through a unified device configuration model, with automated execution summaries and GitHub Actions CI/CD integration.
+It also integrates GitHub Actions for continuous integration and provides device-wise execution summaries.
 
 ## Project Status
 
-- **Local Android execution:** Verified on Samsung Galaxy A06 (SM-A066B), Android 16.
-- **BrowserStack cloud execution:** Verified across four Android devices.
-- **Android OS coverage:** Android 13, 14, and 15.
-- **Automated test suite:** 27 tests passed, 0 failures, 0 errors, 0 skipped in the latest verified run.
-- **Parallel execution:** Successfully verified across multiple BrowserStack devices.
-- **Device configuration:** Configurable device names, UDIDs, platform versions, and Appium system ports.
-- **Execution architecture:** Unified local and BrowserStack execution targets.
-- **Duplicate target validation:** Duplicate BrowserStack device/OS combinations are rejected.
-- **Screenshot capture:** Supported on local and BrowserStack devices.
-- **Allure reporting:** Screenshots, device information, and diagnostic attachments supported.
-- **Crash detection:** Application-specific crash detection verified on a physical Android device.
-- **ANR detection:** Detection and report generation validated using synthetic Logcat data.
-- **Automated test summary:** Python summary script integrated with Maven's `verify` phase.
-- **CI/CD:** GitHub Actions workflow successfully verified.
-- **Allure report:** Published through GitHub Pages.
+| Capability | Status |
+|---|---|
+| Local Android execution | Verified |
+| BrowserStack App Automate | Verified |
+| Android 13, 14, 15 cloud device matrix | Verified |
+| Parallel multi-device execution | Verified |
+| Unified local/cloud execution targets | Implemented |
+| Runtime permission testing | 9/9 passed |
+| Keyboard interaction testing | 9/9 passed |
+| Screenshot capture | Implemented |
+| Allure reporting | Implemented |
+| Android Logcat collection | Implemented |
+| Physical-device crash detection | Verified |
+| ANR detection | Validated with synthetic Logcat data |
+| Automated test execution summary | Implemented |
+| GitHub Actions CI/CD | Verified |
 
-## Key Highlights
+**Latest dedicated advanced-testing results:**
+- Runtime permission suite: 9 passed, 0 failed.
+- Keyboard interaction suite: 9 passed, 0 failed.
 
+These are separate test suites and are not included in the previously recorded 27-test framework baseline.
+
+## Key Features
+
+### Mobile Automation
 - Android automation using Appium 3 and UiAutomator2.
 - Local physical Android device execution.
 - BrowserStack App Automate cloud execution.
-- Parallel execution across multiple cloud devices.
 - Configurable Android device and OS compatibility matrix.
 - Unified execution target model for local and cloud devices.
 - Data-driven TestNG execution.
 - ThreadLocal-based Appium driver management.
-- Page Object Model implementation.
-- Automated screenshot capture and Allure attachments.
-- Android Logcat collection and diagnostic analysis.
-- Application-specific crash and ANR detection.
-- Duplicate device/OS configuration validation.
-- Python-based execution summary.
+- Page Object Model architecture.
+
+### Advanced Android Testing
+- Runtime camera permission handling.
+- Runtime microphone permission handling.
+- Runtime location permission handling.
+- Permission grant, denial, and recovery scenarios.
+- Keyboard opening and dismissal validation.
+- Text entry, special characters, numbers, and long text.
+- Switching between input fields.
+- Keyboard Next and Done actions.
+- Android Back button keyboard dismissal.
+- Submit action and keyboard dismissal validation.
+
+### Diagnostics and Reporting
+- Automated screenshot capture.
+- Allure report generation.
+- Device-specific execution information.
+- Android Logcat collection.
+- Application-specific crash detection.
+- ANR event detection and diagnostic attachments.
+- Python-based device-wise execution summary.
 - Maven-integrated test execution and reporting.
+
+### Infrastructure
+- Parallel execution across multiple BrowserStack devices.
+- Duplicate device/OS configuration validation.
 - GitHub Actions CI/CD integration.
+- Reproducible Android test application source.
 
 ## Technology Stack
 
@@ -49,17 +77,17 @@ It supports multiple execution targets through a unified device configuration mo
 |---|---|
 | Java 21 | Programming language |
 | Appium 3.6.0 | Mobile automation server |
-| Appium Java Client 10.0.0 | Java client for Appium |
+| Appium Java Client 10.0.0 | Appium Java bindings |
 | UiAutomator2 8.2.2 | Android automation driver |
 | Selenium | WebDriver infrastructure |
 | TestNG 7.11.0 | Test execution and data providers |
 | Maven 3.9+ | Build and dependency management |
 | BrowserStack App Automate | Cloud device execution |
 | Allure 2.29.1 | Test reporting |
-| Python 3 | Automated test summary |
+| Python 3 | Execution summary generation |
+| Kotlin | Permission test application |
 | Android SDK | Android platform and device tools |
 | GitHub Actions | CI/CD automation |
-| Git and GitHub | Version control |
 
 ## Project Architecture
 
@@ -71,7 +99,21 @@ mobile-device-farm-automation/
 │       └── e2e.yml
 │
 ├── apps/
-│   └── browserstack_android_sample-debug.apk
+│   ├── browserstack_android_sample-debug.apk
+│   └── permission-test-app-debug.apk
+│
+├── permission-test-app/
+│   ├── app/
+│   │   ├── build.gradle.kts
+│   │   └── src/main/
+│   │       ├── AndroidManifest.xml
+│   │       └── java/com/mobilefarm/permissiontest/
+│   │           └── MainActivity.kt
+│   ├── gradle/
+│   │   └── wrapper/
+│   ├── gradlew
+│   ├── build.gradle.kts
+│   └── settings.gradle.kts
 │
 ├── src/
 │   ├── main/
@@ -96,40 +138,43 @@ mobile-device-farm-automation/
 │               ├── BaseTest.java
 │               ├── DeviceConfigProviderTest.java
 │               ├── DeviceExecutionTest.java
-│               ├── DeviceDataProvider.java
 │               ├── DeviceAwareHomePageTest.java
 │               ├── HomePageTest.java
-│               └── LogcatUtilsTest.java
+│               ├── LogcatUtilsTest.java
+│               ├── RuntimePermissionTest.java
+│               └── KeyboardInteractionTest.java
 │
-├── logs/
-├── log/
-├── screenshots/
-├── reports/
+├── src/test/resources/
+│   └── testng-keyboard.xml
 │
 ├── testng.xml
+├── testng-browserstack.xml
+├── testng-permissions.xml
 ├── pom.xml
 ├── print-test-summary.py
+├── .gitignore
+├── .gitattributes
 └── README.md
 ```
 
-*The tree highlights the main framework components. Additional files and generated output directories may vary.*
+*The tree shows the principal project components. Generated reports, screenshots, logs, and build output are not included.*
 
-### Architecture Components
+## Architecture Components
 
-- **DriverFactory:** Initializes and manages local and BrowserStack Appium sessions using ThreadLocal driver management.
-- **ExecutionTarget:** Provides a unified representation of local and BrowserStack execution targets.
-- **DeviceConfig:** Stores local Android device configuration details.
-- **DeviceConfigProvider:** Loads, validates, and creates execution targets from environment variables.
-- **DeviceDataProvider:** Supplies configured execution targets to parallel TestNG data providers.
-- **BaseTest:** Handles target-aware setup, driver initialization, compatibility dialogs, and teardown.
-- **Page Objects:** Encapsulate application locators and interactions using the Page Object Model.
-- **ScreenshotUtils:** Captures screenshots and stores execution evidence.
-- **LogcatUtils:** Collects Android Logcat and identifies application-specific fatal exceptions and ANR events.
-- **TestListener:** Attaches screenshots, device information, Logcat, crash reports, and ANR reports to Allure.
-- **TestNG:** Manages test suites, data providers, and parallel execution.
-- **Python Test Summary:** Parses Maven Surefire XML results and generates device-wise execution summaries.
-- **Maven:** Manages dependencies, test execution, and automated summary generation.
-- **BrowserStack Integration:** Creates remote Android sessions through BrowserStack App Automate.
+| Component | Responsibility |
+|---|---|
+| `DriverFactory` | Initializes local and BrowserStack Appium sessions |
+| `ExecutionTarget` | Represents local and cloud execution targets |
+| `DeviceConfig` | Stores local Android device configuration |
+| `DeviceConfigProvider` | Loads and validates execution configuration |
+| `BaseTest` | Handles target-aware setup and teardown |
+| `HomePage` | Encapsulates application interactions |
+| `TestListener` | Captures screenshots and diagnostic attachments |
+| `ScreenshotUtils` | Captures test execution screenshots |
+| `LogcatUtils` | Collects and analyzes Android Logcat |
+| TestNG | Manages test suites and parallel execution |
+| Python summary script | Generates device-wise execution summaries |
+| Maven | Manages dependencies and test execution |
 
 ## Prerequisites
 
@@ -146,7 +191,9 @@ Install and configure:
 - Allure Commandline
 - Git
 
-You also need either a physical Android device with USB debugging enabled or a BrowserStack App Automate account.
+You also need either:
+- A physical Android device with USB debugging enabled.
+- A BrowserStack App Automate account.
 
 ### Install Appium and UiAutomator2
 
@@ -158,11 +205,13 @@ appium driver install uiautomator2
 Verify the installation:
 
 ```bash
-appium --version
-appium driver list --installed
 java -version
 mvn -version
+appium --version
+appium driver list --installed
+adb version
 python3 --version
+allure --version
 ```
 
 ## Getting Started
@@ -174,15 +223,15 @@ git clone https://github.com/nitishbr06/mobile-device-farm-automation.git
 cd mobile-device-farm-automation
 ```
 
-### 2. Configure the Android Application
+### 2. Configure the Sample Application
 
-The framework uses the sample Android application included in the repository:
+The default sample application is included in:
 
 ```text
 apps/browserstack_android_sample-debug.apk
 ```
 
-Set the application path:
+Configure its path:
 
 ```bash
 export APP_PATH="$PWD/apps/browserstack_android_sample-debug.apk"
@@ -204,7 +253,9 @@ http://127.0.0.1:4723
 
 ### 1. Connect an Android Device
 
-Enable Developer Options and USB Debugging, connect the device, and verify:
+Enable Developer Options and USB Debugging.
+
+Verify the connected device:
 
 ```bash
 adb devices
@@ -215,19 +266,19 @@ The device should appear with the status `device`.
 ### 2. Configure Environment Variables
 
 ```bash
-export ANDROID_DEVICE_NAMES="SM-A066B"
+export ANDROID_DEVICE_NAMES="Samsung Galaxy A06"
 export ANDROID_UDIDS="<ANDROID_DEVICE_UDID>"
 export ANDROID_SYSTEM_PORTS="8200"
-export ANDROID_PLATFORM_VERSION="16"
+export ANDROID_PLATFORM_VERSION="17"
 export APP_PATH="$PWD/apps/browserstack_android_sample-debug.apk"
 export EXECUTION_MODE="local"
 ```
 
-Replace `<ANDROID_DEVICE_UDID>` with the value returned by `adb devices`.
+Replace `<ANDROID_DEVICE_UDID>` with the device identifier returned by `adb devices`.
 
-For multiple local devices, provide corresponding device names, UDIDs, and system ports according to the device configuration provider's expected format.
+For multiple local devices, configure matching device names, UDIDs, and unique Appium system ports according to the device configuration provider.
 
-### 3. Run Local Tests
+### 3. Run the Main Test Suite
 
 ```bash
 mvn clean verify
@@ -237,9 +288,7 @@ mvn clean verify
 
 The framework supports cloud execution through BrowserStack App Automate.
 
-### 1. Configure BrowserStack Credentials
-
-Set these environment variables:
+### 1. Configure Credentials
 
 ```bash
 export BROWSERSTACK_USERNAME="<YOUR_BROWSERSTACK_USERNAME>"
@@ -249,18 +298,17 @@ export BROWSERSTACK_APP_ID="<YOUR_BROWSERSTACK_APP_ID>"
 
 Never commit BrowserStack credentials or access keys to source control.
 
-### 2. Configure a Single Cloud Device
-
-For a single-device execution:
+### 2. Configure a Single Device
 
 ```bash
 export BS_DEVICE_NAME="Google Pixel 8"
 export BS_OS_VERSION="14.0"
+export EXECUTION_MODE="browserstack"
 ```
 
 ### 3. Configure a Multi-Device Android Matrix
 
-The framework supports multiple BrowserStack execution targets through comma-separated environment variables.
+The framework supports multiple BrowserStack execution targets.
 
 Latest verified matrix:
 
@@ -276,33 +324,164 @@ export BS_OS_VERSIONS="14.0,13.0,13.0,15.0"
 | Samsung Galaxy S23 | 13.0 |
 | Google Pixel 9 | 15.0 |
 
-The device and OS entries are paired by their positions in the two comma-separated lists.
+Device names and OS versions are paired by their positions in the comma-separated lists.
 
 The framework validates duplicate BrowserStack device/OS combinations before execution.
 
-### 4. Execute the Multi-Device Test Suite
+### 4. Execute the Cloud Test Suite
 
 ```bash
-mvn clean verify
+mvn clean verify -Dsurefire.suiteXmlFiles=testng-browserstack.xml
 ```
 
-The framework creates the configured Appium sessions, distributes data-driven tests across execution targets, captures execution evidence, and closes the sessions.
+The framework creates remote Appium sessions, distributes data-driven tests across configured targets, collects execution evidence, and closes sessions after execution.
+
+## Advanced Android Testing
+
+The project includes a separate Android application designed to validate runtime permissions and keyboard behavior.
+
+### Permission Test Application
+
+Source:
+
+```text
+permission-test-app/
+```
+
+APK:
+
+```text
+apps/permission-test-app-debug.apk
+```
+
+The application provides controls for:
+- Camera permission.
+- Microphone permission.
+- Location permission.
+- Two keyboard input fields.
+- Keyboard Next and Done actions.
+- Text submission.
+
+The application source is included so the test application can be rebuilt independently.
+
+### Rebuild the Permission Test Application
+
+```bash
+cd permission-test-app
+./gradlew assembleDebug
+```
+
+Copy the generated APK into the framework:
+
+```bash
+cp app/build/outputs/apk/debug/app-debug.apk \
+  ../apps/permission-test-app-debug.apk
+```
+
+Return to the framework root:
+
+```bash
+cd ..
+```
+
+### Select the Permission Application
+
+The framework supports an application profile through `APP_PROFILE`.
+
+```bash
+export APP_PROFILE="permissions"
+```
+
+When this profile is selected, `DriverFactory` uses:
+
+```text
+apps/permission-test-app-debug.apk
+```
+
+The default `sample` profile continues to use the configured `APP_PATH`.
+
+### Runtime Permission Test Suite
+
+Test class:
+
+```text
+src/test/java/com/mobilefarm/tests/RuntimePermissionTest.java
+```
+
+TestNG suite:
+
+```text
+testng-permissions.xml
+```
+
+Run the permission tests:
+
+```bash
+APP_PROFILE=permissions mvn test \
+  -Dsurefire.suiteXmlFiles=testng-permissions.xml
+```
+
+Scenarios covered:
+
+1. Camera permission grant.
+2. Camera permission denial.
+3. Camera permission recovery.
+4. Location permission grant.
+5. Location permission denial.
+6. Location permission recovery.
+7. Microphone permission grant.
+8. Microphone permission denial.
+9. Microphone permission recovery.
+
+**Latest verified result: 9 passed, 0 failed.**
+
+### Keyboard Interaction Test Suite
+
+Test class:
+
+```text
+src/test/java/com/mobilefarm/tests/KeyboardInteractionTest.java
+```
+
+TestNG suite:
+
+```text
+src/test/resources/testng-keyboard.xml
+```
+
+Run the keyboard tests:
+
+```bash
+APP_PROFILE=permissions mvn test \
+  -Dsurefire.suiteXmlFiles=src/test/resources/testng-keyboard.xml
+```
+
+Scenarios covered:
+
+1. Verify keyboard opens on input focus.
+2. Verify text entry.
+3. Verify special characters and numbers.
+4. Verify long text input.
+5. Verify switching between input fields.
+6. Verify keyboard Next action.
+7. Verify keyboard Done action.
+8. Verify keyboard dismissal on Submit.
+9. Verify Back button dismisses the keyboard.
+
+**Latest verified result: 9 passed, 0 failed.**
 
 ## Test Execution and Validation
 
-The project uses TestNG to organize and execute the automation suite.
+The project uses separate TestNG suites to keep the main framework tests and advanced Android tests independently executable.
 
-The configured suite covers:
+| TestNG suite | Purpose |
+|---|---|
+| `testng.xml` | Main framework and device execution tests |
+| `testng-browserstack.xml` | BrowserStack execution |
+| `testng-permissions.xml` | Runtime permission tests |
+| `src/test/resources/testng-keyboard.xml` | Keyboard interaction tests |
 
-- Device configuration validation.
-- TestNG data provider validation.
-- Duplicate device configuration validation.
-- Device-specific execution.
-- Home page functional tests.
-- Device-aware home page tests.
-- Logcat utility and diagnostic validation.
-
-### Run the Complete Test Suite
+### Run the Main Test Suite
 
 ```bash
 mvn clean verify
@@ -322,41 +501,29 @@ mvn test -Dsurefire.suiteXmlFiles=testng.xml
 
 ### Generate the Automated Test Summary
 
-The Python summary script reads Maven Surefire XML results and reports overall execution status and device-wise coverage.
+The Python summary script reads Maven Surefire XML results and generates an overall execution summary with device-wise coverage.
 
 It is integrated into Maven's `verify` lifecycle.
 
-Run it manually:
+Run manually:
 
 ```bash
 python3 print-test-summary.py
 ```
 
-### Latest Verified Execution
+### Verified Execution Results
 
-| Metric | Result |
-|---|---:|
-| Total tests | 27 |
-| Passed | 27 |
-| Failed | 0 |
-| Errors | 0 |
-| Skipped | 0 |
-| Build status | SUCCESS |
+The following results represent separate verified executions, not a single combined test run.
 
-**Runtime:** Approximately 2 minutes 24 seconds.
+| Execution | Passed | Failed | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| Main framework baseline | 27 | 0 | 0 | 0 |
+| Runtime permission suite | 9 | 0 | 0 | 0 |
+| Keyboard interaction suite | 9 | 0 | 0 | 0 |
 
-### Verified Device Coverage
+Local advanced testing was verified on a Samsung Galaxy A06 (SM-A066B), Android 17.
 
-| Device | Environment | Android |
-|---|---|---:|
-| Google Pixel 8 | BrowserStack | 14.0 |
-| Google Pixel 7 | BrowserStack | 13.0 |
-| Samsung Galaxy S23 | BrowserStack | 13.0 |
-| Google Pixel 9 | BrowserStack | 15.0 |
-
-The device-wise summary reports successful device-aware test invocations. It should not be interpreted as 27 independent tests executed on every device.
-
-Local execution has also been verified separately on the Samsung Galaxy A06 (SM-A066B), Android 16.
+The main cloud device matrix was verified across four BrowserStack devices running Android 13, 14, and 15.
 
 ## Parallel Execution
 
@@ -370,6 +537,7 @@ The framework supports:
 - Parallel cloud-device execution.
 - Device-specific execution information.
 - Session teardown after test execution.
+- Duplicate device/OS configuration validation.
 
 Parallel execution has been successfully verified across the four-device BrowserStack matrix.
 
@@ -388,7 +556,9 @@ The TestNG listener attaches available execution information, including:
 ### Generate the Allure Report
 
 ```bash
-allure generate target/allure-results --clean -o reports/allure-report
+allure generate target/allure-results \
+  --clean \
+  -o reports/allure-report
 ```
 
 ### Open the Report
@@ -397,7 +567,7 @@ allure generate target/allure-results --clean -o reports/allure-report
 allure open reports/allure-report
 ```
 
-Allure results:
+Generated results:
 
 ```text
 target/allure-results/
@@ -411,13 +581,15 @@ reports/allure-report/
 
 ### Published Allure Report
 
-[View the Mobile Device Farm Automation Allure Report](https://nitishbr06.github.io/mobile-device-farm-automation/)
+[View Mobile Device Farm Automation Allure Report](https://nitishbr06.github.io/mobile-device-farm-automation/)
 
 ## Android Diagnostics
 
 ### Logcat Collection
 
 The framework collects Android Logcat output to help investigate application failures.
+
+Device-specific log files help distinguish diagnostic output from parallel test sessions.
 
 ### Application Crash Detection
 
@@ -437,15 +609,15 @@ Screenshots are captured during test execution and attached to Allure reports wh
 
 ## CI/CD Integration
 
-The project uses GitHub Actions to automate build and test execution.
+The project uses GitHub Actions for automated build and test execution.
 
-The workflow is maintained in:
+Workflow:
 
 ```text
 .github/workflows/e2e.yml
 ```
 
-The latest committed changes have been pushed to the `main` branch, and the GitHub Actions workflow has completed successfully.
+The GitHub Actions workflow has been successfully verified.
 
 [View GitHub Actions Workflow Runs](https://github.com/nitishbr06/mobile-device-farm-automation/actions)
 
@@ -463,16 +635,16 @@ The latest committed changes have been pushed to the `main` branch, and the GitH
 | Parallel multi-device execution | Verified |
 | Android 13/14/15 device matrix | Verified |
 | Duplicate device/OS validation | Completed |
-| Screenshot capture | Verified |
+| Screenshot capture | Implemented |
 | Allure reporting | Implemented |
 | Logcat collection | Implemented |
 | Physical-device crash detection | Verified |
 | Synthetic ANR validation | Verified |
 | Automated test summary | Implemented |
 | GitHub Actions CI/CD | Verified |
+| Runtime permission testing | Verified |
+| Keyboard interaction testing | Verified |
 | Real-device ANR validation | Planned |
-| Runtime permission testing | Planned |
-| Keyboard interaction testing | Planned |
 | Portrait/landscape orientation testing | Planned |
 | App background/foreground lifecycle testing | Planned |
 | Network-condition testing | Planned |
@@ -480,8 +652,6 @@ The latest committed changes have been pushed to the `main` branch, and the GitH
 
 ## Future Enhancements
 
-- Add runtime permission handling and validation.
-- Automate keyboard interactions and dismissal.
 - Validate portrait and landscape orientation changes.
 - Test application background and foreground lifecycle behavior.
 - Introduce network-condition testing.
@@ -493,10 +663,10 @@ The latest committed changes have been pushed to the `main` branch, and the GitH
 
 **Nitish Bharadwaj R.**
 
-Senior QA Engineer | Mobile Automation | API Testing | AI Voice & Chatbot Evaluation
+Senior QA Engineer | Web Automation | Mobile Automation | API Testing | AI Voice & Chatbot Evaluation
 
-GitHub: [https://github.com/nitishbr06](https://github.com/nitishbr06)
+GitHub: https://github.com/nitishbr06
 
 ---
 
-*This project demonstrates a modular approach to Android mobile automation across local physical devices and cloud-based device infrastructure, with parallel execution, diagnostic reporting, and CI/CD integration.*
+*This project demonstrates a modular approach to Android mobile automation across local physical devices and cloud-based device infrastructure, including parallel execution, advanced Android interaction testing, diagnostic reporting, and CI/CD integration.*
